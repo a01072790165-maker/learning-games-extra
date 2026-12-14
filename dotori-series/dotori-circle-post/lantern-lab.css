@@ -1,0 +1,77 @@
+#dialog:has(.llab){width:min(880px,96vw);max-height:96dvh;padding:0;border:2px solid #e1bf83;border-radius:24px;background:#fffae9;color:#273c35}
+#dialog:has(.llab) #close{position:absolute;right:12px;top:12px;min-width:46px;min-height:46px;background:#fffaed;color:#28463c}
+#dialogBody:has(.llab){display:block;padding:0}
+.ll-head{padding:15px 26px;background:linear-gradient(90deg,#173f38 20%,#173f38d1 45%,transparent 90%),var(--scene) right 50%/65% auto no-repeat;color:#fffaee}
+.ll-head small{font-weight:800;font-size:15px;color:#ffdb8a}
+.ll-head h2#panelTitle{font-size:27px;color:white;margin:3px 0 0}
+.ll-main{padding:15px 22px 20px;text-align:center}
+.ll-main h3{font-size:clamp(17px,2.3vw,22px);line-height:1.35;margin:0 0 14px;word-break:keep-all;color:#233f37}
+.ll-board{border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at top,#24645b,#113831);box-shadow:inset 0 0 0 3px #133129,inset 0 0 0 5px #e6cd8066}
+.ll-board.harbour{background:linear-gradient(#08213352,#08162696),url(assets/circle-art/ending-harbor.jpg) center/cover}
+.ll-fig{display:block;width:100%;height:auto;max-height:min(34vh,295px);touch-action:none;user-select:none}
+.ll-fig [data-do],#cutout{cursor:pointer}
+.ll-msg{font-size:17px;font-weight:700;line-height:1.35;min-height:23px;color:#326457;margin:11px auto}
+.ll-msg:empty{min-height:0}
+.ll-msg.oops{color:#a83b19}
+.ll-actions,.ll-actions .counts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.ll-actions .counts{width:100%}
+#dialogBody .ll-actions button{min-width:54px;min-height:48px;padding:9px 18px;background:#fffef6;color:#224e41;border:1.5px solid #91ae93;border-radius:14px;font-size:18px;font-weight:800;box-shadow:0 3px 0 #c6cbae;touch-action:manipulation}
+#dialogBody .ll-actions button.hot{background:#176453;color:white;border-color:#145648;box-shadow:0 3px 0 #123d32}
+#dialogBody .ll-actions button:active{transform:translateY(2px);box-shadow:none}
+.ll-pad{display:grid;grid-template-columns:100px 44px repeat(6,1fr) 94px;align-items:center;gap:8px;width:100%}
+.ll-pad output,.ll-pad b,.ll-pad button:last-child{grid-row:1/3}
+.ll-pad button:last-child{grid-column:9}
+.ll-pad output{font-size:24px;font-weight:900;border-bottom:3px solid #b18137;color:#15433a}
+#dialogBody .ll-pad button{padding:6px;min-width:44px;font-size:21px}
+@media(max-width:700px){.ll-main{padding:12px 8px}.ll-pad{grid-template-columns:repeat(6,1fr);gap:5px}.ll-pad output{grid-area:1/1/2/4}.ll-pad b{grid-area:1/4/2/5}.ll-pad button:last-child{grid-area:1/5/2/7}#dialogBody .ll-actions button{font-size:16px;padding:6px}.ll-head{padding:10px}.ll-msg{font-size:15px}}
+@media(max-height:710px){.ll-head{padding:8px 18px}.ll-main{padding:10px 16px 14px}.ll-main h3{margin-bottom:8px}.ll-msg{margin:7px auto}}
+ .ll-fig #cutout ~ *, .ll-fig [data-do] > * {pointer-events:none} .ll-fig [data-do] {pointer-events:bounding-box} .ll-fig #cutout {pointer-events:all}
+#dialog .reward-lantern-row{justify-content:flex-end;gap:clamp(7px,1.6vw,18px);padding-right:3%}
+#dialog .reward-lantern-row .reward-hero-lantern{border:0;padding:0}
+#dialog .reward-lantern-row span{white-space:nowrap}
+#dialog .reward-caption{background:#102f32bf;color:white;padding:6px 10px;border-radius:12px;margin:0 auto;font-size:15px}
+#dialog .reward-stage{min-height:210px}
+@media(max-width:700px){#dialog .reward-lantern-row{justify-content:center;gap:3px;padding:0 0 8px}#dialog .reward-lantern-row span{display:none}}
+.ll-fig .linen{filter:drop-shadow(1px 4px 3px #00191185)} .ll-fig #rolling:active{cursor:grabbing} .ll-fig [data-do] .linen *{pointer-events:none} .ll-fig .linen + #cutout{cursor:pointer}
+
+.festival .ll-head{padding:8px 24px}
+.festival .ll-main{padding:10px 16px 12px}
+.festival .ll-main h3{margin-bottom:9px;font-size:clamp(16px,2vw,20px)}
+.festival .quay{position:relative;isolation:isolate;aspect-ratio:960/526;width:min(100%,95dvh);margin:auto;background:linear-gradient(#07182f,#30395c 25%,#fb9a66 52%);border-radius:18px;overflow:hidden}
+.quay .sea,.quay .dusk,.quay .line,.quay .stars{position:absolute;inset:0;pointer-events:none}
+.quay .sea{background:url(assets/circle-art/ending-harbor.jpg) center bottom/100% auto no-repeat;mask-image:linear-gradient(transparent 31.5%,black 46%)}
+.quay .dusk{background:linear-gradient(#12193400,#261e5140 48%,#14173640);box-shadow:inset 0 -16px 60px #0c0d2d77;transition:background-color 1.4s}
+.shining .dusk{background-color:#09133c4f}
+.quay .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9b9;box-shadow:0 0 5px #ffcf7a;animation:glint 2.8s alternate infinite ease-in-out}
+@keyframes glint{from{opacity:.2}to{opacity:1}}
+.quay .beacon{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#281c35d9 28%,#1813297a 58%,transparent 74%);transition:background .3s}
+.quay .beacon:after{content:'';position:absolute;inset:-90%;border-radius:50%;opacity:0;background:radial-gradient(#fff7c7 2%,#ffd567d4 10%,#ffa63366 25%,#ff96311c 47%,transparent 70%);transition:opacity .55s}
+.quay .beacon.lit{background:transparent;mix-blend-mode:screen}
+.quay .lit:after{opacity:1}
+#dialog .quay button{position:absolute;transform:translateX(-50%);width:15%;height:38%;border:0;background:none;box-shadow:none;display:flex;justify-content:center;align-items:center;padding:0;touch-action:manipulation}
+#dialog .quay button[hidden]{display:none}
+.quay button:before{content:'';position:absolute;top:-3px;width:12%;height:12%;border:3px solid #ffe69d;border-radius:50%}
+.quay button span{display:grid;place-items:center;border-radius:50%;font-size:28px;width:52%;aspect-ratio:1;min-width:44px;background:#11233acc;color:#ffeabc;border:2px dashed #ffe6a7}
+.quay .silk-lamp{position:absolute;width:22.91667%;transform:translateX(-50%);pointer-events:none;transition:left .42s ease-in-out,top .42s ease-in-out}
+.quay .silk-lamp svg{display:block;width:100%;filter:drop-shadow(1px 5px 5px #180e1c88);transform-origin:50% 3%;animation:sway 3.9s infinite alternate ease-in-out}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.quay .silk-lamp:before{content:'';position:absolute;inset:-26% -37% -14%;background:radial-gradient(closest-side,var(--flare),var(--tone) 46%,transparent);opacity:0;transition:opacity .65s}
+.shining .silk-lamp:before{opacity:.72}
+.quay .wick{opacity:.14;transition:opacity .6s}
+.shining .wick{opacity:1}
+.shining .silk-lamp svg{filter:drop-shadow(0 0 7px var(--light)) brightness(1.15)}
+.festival .ll-actions{margin:12px 0 4px}
+.festival .ll-actions i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;box-shadow:inset 0 -3px 3px #0002}
+#dialog .festival .ll-actions button[aria-pressed=true]{border:2px solid #11634e;background:#e5f3e8}
+#dialog .festival .ll-actions button:is([data-do=light],.primary){background:#145d4a;color:white}
+#dialog .festival .ll-actions button:disabled{opacity:.55}
+.festival details{margin-top:6px;font-size:16px}
+.festival summary{font-weight:800;line-height:44px;cursor:pointer}
+.festival details p{margin:3px}
+#dialog:has(.festival){height:min(715px,calc(52.06dvh + 259px),95dvh);max-height:95dvh}
+@media(orientation:portrait){#dialog:has(.festival){height:min(633px,95dvh)}}
+@media(max-height:720px){.festival .quay{width:min(100%,85dvh)}}
+@media(prefers-reduced-motion:reduce){.quay *,.quay *:before,.quay *:after{transition:none!important;animation:none!important}}
+
+
+.ll-main:has(.ll-pad) .ll-msg{min-height:24px;margin:6px 0}.ll-actions .ll-pad output{font-variant-numeric:tabular-nums} .ll-fig g[data-do] {cursor:pointer}

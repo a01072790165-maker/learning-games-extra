@@ -43,8 +43,30 @@
   .lantern-equation{display:block;text-align:center;font-size:clamp(21px,4vw,35px);font-weight:700;padding:12px}
   .lantern-equation input{width:3em;margin-left:8px;text-align:center}
   .lantern-supply{display:block;text-align:center;font-weight:700}
+ 
+  .share-groups{display:grid;gap:7px;width:min(100%,380px)}
+  .share-groups .lantern-run{justify-content:flex-start;padding:9px;gap:6px}
+  .share-groups b{width:45%;font-size:clamp(14px,2.3vw,17px);word-break:keep-all}
+  .share-unit{display:grid;place-items:center;width:15%;min-height:40px;background:transparent;border-radius:50%;border:1px solid currentColor;font-weight:700}
+  .share-buttons{display:flex;gap:9px}
+  .share-buttons button{background:#22584e;color:white;min-width:clamp(68px,19vw,112px);padding-inline:5px}
+  .sharing{gap:8px;padding:12px 6px}
+  .share-note{background:#fffbef;border-radius:10px;padding:5px 12px;text-align:center;word-break:keep-all}
+  .sharing .lantern-supply{margin:0}
+  .sharing .lantern-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lantern-add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .lantern-add button{padding:5px 2px;min-width:0;font-weight:700}
+  .lantern-lane{grid-template-rows:auto 1fr auto;min-width:0}
+  .lantern-lane .lantern-run{display:grid;grid-template-columns:repeat(6,minmax(0,22px));grid-template-rows:repeat(5,23px);gap:2px;justify-items:center}
+  .lantern-lane .paper-lantern{max-width:100%;height:18px}
+  #dialogBody .lantern-lane.side-0 button.primary{background:#874c25}
+  #dialogBody .lantern-lane.side-1 button.primary{background:#315f7a}
+  @media(max-width:580px){.lantern-lane{padding:5px;font-size:15px}.lantern-add{gap:5px}.sharing .lantern-options{gap:5px}.share-note{font-size:15px}}
  </style>
-<style>#menu{min-width:44px;min-height:44px}</style><style>header .brand{position:relative;padding-left:54px!important}header .brand .cy{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px #b99d67}header .brand .by{display:block;font:bold 14px/1.25 "Malgun Gothic",sans-serif;color:#126256;letter-spacing:0}@media(max-width:680px){header .brand{padding-left:40px!important}header .brand .cy{width:28px;height:28px;left:6px}header .brand .by{font-size:12px}}</style></head>
+<style>#menu{min-width:44px;min-height:44px}</style><link rel="modulepreload" href="scene.mjs">
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="../dotori-tripo-cast/refresh-20261208/choroki-c-v2.glb">
+<style>header .brand{position:relative;padding-left:54px!important}header .brand .cy{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px #b99d67}header .brand .by{display:block;font:bold 14px/1.25 "Malgun Gothic",sans-serif;color:#126256;letter-spacing:0}@media(max-width:680px){header .brand{padding-left:40px!important}header .brand .cy{width:28px;height:28px;left:6px}header .brand .by{font-size:12px}}</style></head>
 <body>
  <canvas id="world" aria-label="도토리마을 입체 지도"></canvas>
  <div id="dusk" aria-hidden="true"></div>

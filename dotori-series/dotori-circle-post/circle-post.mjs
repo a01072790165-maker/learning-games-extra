@@ -1,3 +1,5 @@
+import {mountHarbor,celebrate,illuminate} from './festival.mjs';
+import {mountLab,readLab} from './lantern-lab.mjs';
 import * as T from './lib/three.module.min.js';
 import {createScene} from './scene.mjs';
 import {placePin} from './pin-layout.mjs';
@@ -18,7 +20,7 @@ import {
   buildRingSealSvg,
   buildMiniSealBadgeSvg,
   buildHarborLanternWindowSvg
-} from './circle-math.mjs?v=wheel-first-glance-1206';
+} from './circle-math.mjs?v=festival7';
 
 assertCircleCurriculum();
 
@@ -100,7 +102,7 @@ function sanitizeLoaded(raw) {
   const numNull = (v, allowed) => allowed.includes(v) ? v : null;
 
   const out = {
-    ...base,
+    ...base, lab:readLab(raw.lab),
     stage,
     sub,
     resumeStop: Object.hasOwn(PLACES, raw.resumeStop) ? raw.resumeStop : 'start',
@@ -438,6 +440,7 @@ function renderWorldHud() {
   const near = scene.near(stopId);
   const done = state.stage === 7;
   if (near && !done && state.resumeStop !== stopId) {
+    scene.follow();
     state.resumeStop = stopId;
     saveProgress();
   }
@@ -445,20 +448,20 @@ function renderWorldHud() {
 
   scene.walk(stopId);
   $('task').classList.toggle('first-cart',state.stage === 0);
-  $('taskPortrait').src = sp.img;
+  if ($('taskPortrait').getAttribute('src') !== sp.img) $('taskPortrait').src = sp.img;
   $('taskPortrait').alt = sp.name;
   $('eyebrow').textContent = done
     ? '배달 완료 · 선착장 등불 점등'
     : `${meta.place} · 단계 ${Math.min(state.stage + 1, 7)}/7`;
   $('title').textContent = meta.title;
   $('hint').textContent = state.stage === 0 ? '등불을 실어 갈 수레에 새 바퀴 띠가 필요해.' : near && !done
-    ? `${sp.name} 앞에 도착했어요. 버튼을 눌러 시작해요.`
+    ? `${stopId==='P'?'우체국에':sp.name+' 앞에'} 도착했어요. 버튼을 눌러 시작해요.`
     : meta.hint;
 
   const actionLabel = done
     ? '등불과 엽서 다시 보기'
     : near
-      ? (state.stage === 0 ? '모모 이야기 듣기' : state.stage === 6 ? '등불 소포 건네기' : '작업대 열기')
+      ? (state.stage === 0 ? '바퀴 굴리기' : state.stage === 6 ? '등불 걸기' : '작업대 열기')
       : `${meta.place} 쪽으로 걷기`;
   $('actions').replaceChildren(button(actionLabel, handlePrimaryWorldAction, {primary: true}));
 
@@ -782,14 +785,34 @@ function appendToolbar(extraLeft = [], rightButtons = []) {
 // ============================================================================
 function renderPanel() {
   const s = state.stage;
-  if (s === 0) renderStage0Intro();
-  else if (s === 1) renderStage1WheelBand();
-  else if (s === 2) renderStage2PiCompare();
-  else if (s === 3) renderStage3AreaEst();
-  else if (s === 4) renderStage4SectorArea();
-  else if (s === 5) renderStage5RingWrap();
-  else if (s === 6) renderStage6HarborMount();
-  else renderStage7LanternReward();
+  if(s<7){
+    state.lab ??= readLab();
+    if(s===6){
+      mountHarbor(panel,state,saveProgress,()=>{
+        suppressTouchClickUntil=performance.now()+450;state.sealAttached=true;
+        advanceStage(7,{stayOpen:true});
+      },sound.sfx);
+      return;
+    }
+    mountLab(panel,state,currentMeta(),saveProgress,()=>{
+      if(s===1) state.wrapQuarters=4;
+      if(s===5) state.sealedParcel=true;
+      if(s===6) state.sealAttached=true;
+      sound.sfx.success();
+      const goal=STAGE_META[s+1].stop;
+      const stay=currentStop()===goal;
+      // Destination buttons already express the student's intent to walk.
+      // The regular close listener unpauses the world and clears the old route first.
+      if(!stay)dialog.addEventListener('close',()=>{
+        if(dialog.open||state.stage!==s+1)return;
+        scene.follow();
+        if(!scene.near(goal))scene.travel(goal);
+      },{once:true});
+      advanceStage(s+1,{stayOpen:stay});
+    },sound.sfx);
+    return;
+  }
+  renderStage7LanternReward();
 
   if (pickedToken) {
     panel.querySelectorAll('[data-drop-slot]').forEach(el => {
@@ -1781,104 +1804,31 @@ function renderStage6HarborMount() {
 
 // 활동 7(보상): 실제 선착장 캡처 배경 위 첫 불빛 창 등불 + 연속 등불 점등 + 완성 엽서
 function renderStage7LanternReward() {
-  buildHeader(
-    '배달 완료 · 단원 마무리',
-    '선착장에 켜진 첫 불빛과 배달 엽서',
-    '이제 마지막 배에도 불이 보여! 네가 고친 수레로 옮긴 등불 창에 불빛이 환하게 들어왔어.'
-  );
-
-  const stageBox = make('div', 'reward-stage');
-  const bg = make('img', 'reward-backdrop');
-  bg.src = 'assets/circle-art/ending-harbor.jpg';
-  bg.alt = '노을빛 선착장 부두의 나무 등불 네 개에 불빛이 켜지는 장면';
-  bg.onerror = () => { if (harborBackdropUrl) bg.src = harborBackdropUrl; else bg.remove(); };
-  stageBox.append(bg);
-
-  const row = make('div', 'reward-lantern-row');
-  row.id = 'rewardLanternRow';
-
-  // 플레이어가 만든 원형 테두리 창에 들어온 대표 첫 불빛 등불 (윤곽선 보존)
-  const heroItem = make('div', 'reward-hero-lantern');
-  heroItem.append(buildMiniSealBadgeSvg('lit-lantern'), make('span', '', '빛 창 첫 불빛'));
-  row.append(heroItem);
-
-  ['첫째 등불', '둘째 등불', '셋째 등불', '마지막 배 등불'].forEach((name, idx) => {
-    const item = make('div', 'reward-lantern-item' + (idx < state.litCount ? ' lit' : ''));
-    const img = make('img');
-    img.src = 'assets/circle-art/lantern-prop.png';
-    img.alt = name;
-    item.append(img, make('span', '', name));
-    row.append(item);
-  });
-  stageBox.append(row, make('p', 'reward-caption', '완성한 테두리가 등불 창에 꼭 맞고 그 자리에서 켜진 불빛이 부두를 밝혀요'));
-  panel.append(stageBox);
-
-  // 학생이 완성한 띠와 천이 남는 기념 엽서
-  const postcard = make('div', 'postcard-box');
-  const w1 = make('div', 'postcard-work');
-  const w1Text = make('div');
-  w1Text.append(
-    make('strong', '', '바퀴에 꼭 맞는 띠 (원주)'),
-    make('small', '', '지름 10 cm × 3.14 = 31.4 cm · 예비 바퀴 지름 8 cm')
-  );
-  w1.append(buildMiniSealBadgeSvg('wheel'), w1Text);
-
-  const w2 = make('div', 'postcard-work');
-  const w2Text = make('div');
-  w2Text.append(
-    make('strong', '', '빛이 나올 창 등불 천 (원의 넓이)'),
-    make('small', '', '큰 원 78.5 cm² − 창 12.56 cm² = 65.94 cm²')
-  );
-  w2.append(buildMiniSealBadgeSvg('lit-lantern'), w2Text);
-
-  postcard.append(w1, w2);
-  panel.append(postcard);
-
-  const fb = make('p', 'feedback-line', feedback.text || '한 번 눌러 등불이 차례로 켜지는 장면을 다시 볼 수 있어요.');
-  panel.append(fb);
-
-  const bar = make('div', 'toolbar-row');
-  const left = make('div', 'toolbar-left');
-  left.append(
-    button('✨ 불빛 다시 켜 보기', () => playLanternLightingSequence(true)),
-    button('처음부터 다시 하기', confirmRestartInline)
-  );
-  const right = make('div', 'toolbar-right');
-  right.append(button('선착장 산책하기', () => dialog.close(), {primary: true}));
-  bar.append(left, right);
-  panel.append(bar);
+  state.lab ??= readLab();
+  state.lab.hook ||= 2;
+  celebrate(panel,state,()=>playLanternLightingSequence(true),confirmRestartInline,()=>dialog.close(),button);
 }
 
 function playLanternLightingSequence(replay = false) {
   clearLightingTimers();
-  const items = () => panel.querySelectorAll('#rewardLanternRow .reward-lantern-item');
-  const nodes = items();
-  if (!nodes.length) return;
-
-  nodes.forEach(n => n.classList.remove('lit'));
-  state.litCount = 0;
-  sync3DProps();
+  const lights=illuminate(panel,state.lab);
   if (replay) sound.sfx.select();
-
-  [140, 440, 740, 1040].forEach((delay, idx) => {
-    lightingTimers.push(setTimeout(() => {
-      state.litCount = idx + 1;
+  state.litCount=0;
+  sync3DProps();
+  lights.forEach((lamp,i)=>{
+    lightingTimers.push(setTimeout(()=>{
+      lamp.classList.add('lit');
+      state.litCount=i+1;
       sync3DProps();
-      const cur = items();
-      if (cur[idx]) cur[idx].classList.add('lit');
-      if (idx === 3) {
+      if(i===3){
+        panel.querySelector('.festival h3').textContent='“이제 마지막 배에서도 선착장이 보여!”';
         sound.sfx.delivery();
         saveProgress();
-      } else {
-        sound.sfx.place();
-      }
-    }, delay));
+      }else sound.sfx.place();
+    },560+i*410));
   });
 }
 
-// ============================================================================
-// 통합 토큰 ↔ 슬롯 적용 (드래그 놓기와 탭 두 번이 100% 동일한 결과 생성)
-// ============================================================================
 function applyTokenToSlot(tokenStr, slotId) {
   const [kind, val] = tokenStr.split(':');
 
@@ -2575,19 +2525,12 @@ function openMenuDialog() {
   panel.replaceChildren(head, h2);
 
   const grid = make('div', 'menu-progress-grid');
-  const names = [
-    '1. 바퀴 띠·원주',
-    '2. 원주율·지름',
-    '3. 넓이 어림',
-    '4. 조각·넓이 계산',
-    '5. 빛 창 포장',
-    '6. 선착장 등불'
-  ];
+  const names = STAGE_META.slice(0,7).map((m,i)=>(i+1)+'. '+m.title);
   names.forEach((label, idx) => {
-    const stepNum = idx + 1;
+    const stepNum = idx;
     const cls = state.stage === 7 || state.stage > stepNum
       ? 'menu-stage-pill done'
-      : state.stage === stepNum || (state.stage === 0 && stepNum === 1)
+      : state.stage === stepNum
         ? 'menu-stage-pill current'
         : 'menu-stage-pill';
     grid.append(make('div', cls, label));
@@ -2617,7 +2560,7 @@ function openMenuDialog() {
   );
   panel.append(camActions);
 
-  if (state.stage > 0 || state.wrapQuarters > 0) {
+  if (state.stage > 0 || state.wrapQuarters > 0 || state.lab?.p || state.lab?.roll) {
     const resetRow = make('div', 'tray-row');
     resetRow.append(button('처음부터 다시 하기', confirmRestartInline));
     panel.append(resetRow);
@@ -2712,6 +2655,15 @@ function trackMarkers(now) {
   lastRafNow = now;
   if (!dialog.open && now - lastPinTrack >= 33) {
     lastPinTrack = now;
+    const walkingButton = $('actions').firstElementChild;
+    if (state.stage !== 7 && walkingButton && !scene.near(currentStop())) {
+      const walking = scene.walkingTo === currentStop();
+      if (walkingButton.disabled !== walking) {
+        if (walking) walkingButton.dataset.routeLabel = walkingButton.textContent;
+        walkingButton.disabled = walking;
+        walkingButton.textContent = walking ? walkingButton.textContent.replace(' 쪽으로 걷기', ' · 가는 중…') : walkingButton.dataset.routeLabel;
+      }
+    }
     const p = scene.project(currentStop());
     if (p && !pin.hidden) {
       const blocks = [$('task'), $('movement'), document.querySelector('header')].map(el => el.getBoundingClientRect());
@@ -2734,6 +2686,11 @@ function trackMarkers(now) {
         hud.classList.toggle('offview', lp.x < -80 || lp.x > innerWidth + 80 || lp.y < -60 || lp.y > innerHeight + 100);
       }
     }
+  }
+  if (dialog.open) {
+    lastRafNow = 0;
+    dialog.addEventListener('close', () => requestAnimationFrame(trackMarkers), { once: true });
+    return;
   }
   requestAnimationFrame(trackMarkers);
 }

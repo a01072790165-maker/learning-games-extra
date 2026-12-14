@@ -607,7 +607,18 @@
     html, body { background: linear-gradient(#fff8ec8c,#fff8eca6), url("codex-art/soli-desk-bg.webp") center / cover fixed; }
     .deco-img { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; margin-right: 4px; }
     .soli-reward-art { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 16px; }
-  </style>
+  
+.deco-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+.deco-pill {white-space:nowrap;padding-inline:3px}
+@media (min-width:740px) and (max-height:820px){
+ body:has(#distSvg), body:has(.soli-reward-art){gap:5px;padding-block:4px}
+ main:has(#distSvg),main:has(.soli-reward-art){padding-block:6px;gap:5px}
+ .workbench-mat:has(#distSvg),.workbench-mat:has(.soli-reward-art){padding-block:6px;gap:5px}
+ body:has(#distSvg) .action-bar,body:has(.soli-reward-art) .action-bar,.feedback-box.show{padding-block:5px}
+ .soli-reward-art{max-width:450px}
+ .intro-wrap:has(.soli-reward-art){gap:6px}
+}
+</style>
 <style>
 
 #setSquare{filter:drop-shadow(1px 2px 1px #71563455)}#setSquare.lifting{filter:drop-shadow(3px 6px 2px #71563477)}#setSquare.lifting polygon:first-child{fill:#93d9eb99}
@@ -832,7 +843,7 @@
         map.id = 'soliVillage';
         map.title = '솔이의 사각 표지판 마을';
         map.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2000;background:#ecf1d9';
-        map.src = 'soli-village.html';
+        map.src = 'soli-village.html?v=20261214b';
         document.body.append(map);
         map.focus();
       }
@@ -1355,7 +1366,7 @@
             toolbar.dataset.action = svg.dataset.action = action;
             const retryCue = $('perpToolCue');
             if(retryCue)retryCue.hidden = action==='draw';
-            els.promptSub.textContent = {place:'손잡이를 끌어 직각 꼭짓점을 ㄱ에 놓아요.',turn:'노란 손잡이를 돌려 한 변을 기준선에 맞춰요.',draw:'연필을 눌러 수선을 그어요.',check:'그은 선을 확인해요.',done:'다음 표지판을 만들어요.'}[action];
+            els.promptSub.textContent = {place:'손잡이를 끌어 직각 꼭짓점을 ㄱ에 놓아요.',turn:'노란 손잡이를 돌려 한 변을 기준선에 맞춰요.',draw:'‘수선 긋기’를 눌러요.',check:'그은 선을 확인해요.',done:'다음 표지판을 만들어요.'}[action];
           }
           guideAction();
           let dragMode = null;
@@ -1444,23 +1455,32 @@
           });
 
           const drawButton = $('drawPerpBtn');
-          let tapStart = null;
-          drawButton.addEventListener('touchstart', e => {
-            tapStart = e.touches.length === 1 ? e.changedTouches[0] : null;
-          }, { passive: true });
-          drawButton.addEventListener('touchcancel', () => { tapStart = null; });
-          drawButton.addEventListener('touchend', e => {
-            const end = e.changedTouches[0];
-            if (tapStart && !e.touches.length && end.identifier === tapStart.identifier &&
-                Math.hypot(end.clientX - tapStart.clientX, end.clientY - tapStart.clientY) < 8 &&
-                drawButton.contains(document.elementFromPoint(end.clientX, end.clientY))) {
-              e.preventDefault();
-              drawButton.click();
-            }
-            tapStart = null;
-          }, { passive: false });
+          // The first tap after a ruler drag may not produce a compatibility click.
+          toolbar.querySelectorAll('button').forEach(tool => {
+            let tapStart = null;
+            tool.addEventListener('touchstart', e => {
+              tapStart = e.touches.length === 1 ? e.changedTouches[0] : null;
+            }, { passive: true });
+            tool.addEventListener('touchcancel', () => { tapStart = null; });
+            tool.addEventListener('touchend', e => {
+              const end = e.changedTouches[0];
+              if (tapStart && !e.touches.length && end.identifier === tapStart.identifier &&
+                  Math.hypot(end.clientX - tapStart.clientX, end.clientY - tapStart.clientY) < 8 &&
+                  tool.contains(document.elementFromPoint(end.clientX, end.clientY))) {
+                e.preventDefault();
+                tool.click();
+              }
+              tapStart = null;
+            }, { passive: false });
+          });
           drawButton.addEventListener('click', () => {
             if (state.cleared[sKey()]) return;
+            // Snap a correctly aligned touch placement to the exact construction.
+            if (isAligned(draft.tx, draft.ty, draft.rot)) {
+              draft.tx = P.x;
+              draft.ty = P.y;
+              draft.rot = normDeg(BASE_DEG + 180 * Math.round((draft.rot - BASE_DEG) / 180));
+            }
             draft.drawn = { x: draft.tx, y: draft.ty, rot: draft.rot };
             draft.wrongInfo = null;
             SFX.select();
@@ -1545,6 +1565,7 @@
         const BASE_RAD = (BASE_DEG * Math.PI) / 180;
         const PERP_RAD = BASE_RAD - Math.PI / 2; // upward perpendicular direction
         const ORIGIN = { x: 185, y: 245 };       // fixed triangle corner on line L
+        const PAR_TOLERANCE = 7;
         const TARGET_OFFSET = 108;               // perpendicular distance to point ㄱ
         const TARGET_P = {
           x: ORIGIN.x + Math.cos(PERP_RAD) * TARGET_OFFSET + Math.cos(BASE_RAD) * 145,
@@ -1560,11 +1581,12 @@
         els.promptTitle.textContent = '이동 삼각자를 밀어 점 ㄱ을 지나는 평행선을 그어요';
         els.promptSub.textContent = '오른쪽 삼각자를 위아래로 끌어 점 ㄱ에 맞춘 뒤 ‘평행선 긋기’를 눌러요.';
 
+        const moved = () => draft.drawnOffset !== null && draft.offset !== draft.drawnOffset;
         const mount = () => {
           const cleared = !!state.cleared[sKey()];
           const dx = Math.cos(BASE_RAD) * 280;
           const dy = Math.sin(BASE_RAD) * 280;
-          const aligned = Math.abs(draft.offset - TARGET_OFFSET) <= 6;
+          const aligned = Math.abs(draft.offset - TARGET_OFFSET) <= PAR_TOLERANCE;
 
           const slidePt = (off) => ({
             x: ORIGIN.x + Math.cos(PERP_RAD) * off,
@@ -1577,7 +1599,7 @@
           if (draft.drawnOffset !== null) {
             const dp = slidePt(draft.drawnOffset);
             drawnSvg = `
-              <line x1="${dp.x - dx * 0.4}" y1="${dp.y - dy * 0.4}"
+              <line id="previousParallel" x1="${dp.x - dx * 0.4}" y1="${dp.y - dy * 0.4}"
                     x2="${dp.x + dx}" y2="${dp.y + dy}"
                     stroke="${cleared ? '#2f5d46' : draft.wrongDiff !== null ? '#d45b4e' : '#356859'}"
                     stroke-width="4" stroke-linecap="round"/>
@@ -1599,7 +1621,7 @@
                 <line x1="${ORIGIN.x - dx * 0.55}" y1="${ORIGIN.y - dy * 0.55}"
                       x2="${ORIGIN.x + dx}" y2="${ORIGIN.y + dy}"
                       stroke="#4e3d2c" stroke-width="3.5"/>
-                <text x="${ORIGIN.x + dx - 72}" y="${ORIGIN.y + dy + 22}" font-size="14" font-weight="800" fill="#4e3d2c">기준선 L</text>
+                <text x="${ORIGIN.x + dx - 72}" y="${ORIGIN.y + dy + 53}" font-size="14" font-weight="800" fill="#4e3d2c">기준선 L</text>
 
                 <!-- Fixed Left Set Square -->
                 <g transform="translate(${ORIGIN.x},${ORIGIN.y}) rotate(${BASE_DEG})">
@@ -1610,10 +1632,6 @@
 
                 ${drawnSvg}
 
-                <!-- Point ㄱ -->
-                <circle cx="${TARGET_P.x}" cy="${TARGET_P.y}" r="6.5" fill="#d45b4e" stroke="#ffffff" stroke-width="2"/>
-                <text x="${TARGET_P.x + 12}" y="${TARGET_P.y - 8}" font-size="15" font-weight="800" fill="#8c281e">ㄱ</text>
-
                 <!-- Movable Right Set Square -->
                 <g id="moveSquare" transform="translate(${mv.x},${mv.y}) rotate(${BASE_DEG})" style="cursor:ns-resize;">
                   <polygon points="0,0 185,0 0,105"
@@ -1622,14 +1640,29 @@
                            stroke-width="${aligned ? 3.5 : 2.2}"/>
                   <polyline points="0,16 16,16 16,0" fill="none" stroke="#d45b4e" stroke-width="2.4"/>
                   <path d="M36 48v25m-6-7 6 7 6-7m-12-12 6-6 6 6" fill="none" stroke="#265474" stroke-width="3" pointer-events="none"/>
-                  <text x="56" y="34" font-size="12" font-weight="800" fill="#1f4970">이동 삼각자 ↕</text>
+                  <text x="56" y="34" font-size="12" font-weight="800" fill="#1f4970">이동 삼각자</text>
                 </g>
-              </svg>
+              <g pointer-events="none"><!-- Point ㄱ -->
+                <circle cx="${TARGET_P.x}" cy="${TARGET_P.y}" r="6.5" fill="#d45b4e" stroke="#ffffff" stroke-width="2"/>
+                <text x="${TARGET_P.x + 12}" y="${TARGET_P.y - 16}" paint-order="stroke" stroke="white" stroke-width="4" font-size="16" font-weight="800" fill="#8c281e">ㄱ</text>
+
+                </g></svg>
             </div>
           `;
 
           const svg = $('parSvg');
           const mvEl = $('moveSquare');
+          const refreshStroke = () => {
+            const stale = moved();
+            const old = $('previousParallel');
+            if (old) {
+              old.setAttribute('stroke-dasharray', stale ? '5 7' : 'none');
+              old.setAttribute('opacity', stale ? '0.32' : '1');
+            }
+            $('drawParBtn').textContent = stale ? '✏️ 여기에 다시 긋기' : '✏️ 평행선 긋기';
+            updateConfirm();
+          };
+          refreshStroke();
           let activePointer = null;
           let startYVal = 0;
           let startOffset = 0;
@@ -1654,9 +1687,10 @@
             const p = slidePt(draft.offset);
             mvEl.setAttribute('transform', `translate(${p.x},${p.y}) rotate(${BASE_DEG})`);
             const poly = mvEl.querySelector('polygon');
-            const ok = Math.abs(draft.offset - TARGET_OFFSET) <= 6;
+            const ok = Math.abs(draft.offset - TARGET_OFFSET) <= PAR_TOLERANCE;
             poly.setAttribute('stroke', ok ? '#2f5d46' : '#3b73a5');
             poly.setAttribute('stroke-width', ok ? '3.5' : '2.2');
+            refreshStroke();
           };
 
           const onUp = (e) => {
@@ -1685,6 +1719,7 @@
 
           $('drawParBtn').addEventListener('click', () => {
             if (state.cleared[sKey()]) return;
+            if (Math.abs(draft.offset - TARGET_OFFSET) <= PAR_TOLERANCE) draft.offset = TARGET_OFFSET;
             draft.drawnOffset = draft.offset;
             draft.wrongDiff = null;
             SFX.select(); save(); clearFeedback(); mount(); updateConfirm();
@@ -1704,9 +1739,9 @@
             els.confirmBtn.textContent = '수직 거리 재기로 →';
             return;
           }
-          if (draft.drawnOffset === null) {
+          if (draft.drawnOffset === null || moved()) {
             els.confirmBtn.disabled = true;
-            els.confirmBtn.textContent = '평행선을 먼저 그어요';
+            els.confirmBtn.textContent = moved() ? '새 위치에 그려요' : '평행선을 먼저 그어요';
           } else {
             els.confirmBtn.disabled = false;
             els.confirmBtn.textContent = '✓ 확인하기';
@@ -1725,7 +1760,7 @@
             return;
           }
           const diff = Math.abs(draft.drawnOffset - TARGET_OFFSET);
-          if (diff <= 7) {
+          if (diff <= PAR_TOLERANCE) {
             draft.wrongDiff = null;
             markCleared('정답이에요! 한 직선에 수직인 두 직선을 그어 점 ㄱ을 지나는 평행선을 완성했어요.', '수직 거리 재기로 →');
             mount();
@@ -1778,7 +1813,7 @@
             : '평행선 사이의 거리를 나타내는 선분을 골라요';
           els.promptSub.textContent = draft.segConfirmed
             ? '눈금자를 끌어 맞추거나 ‘선분에 눈금자 맞추기’를 눌러 길이를 읽어요.'
-            : '선분을 직접 눌러 고르고, 필요하면 ‘삼각자로 직각 확인’을 켜 보세요.';
+            : draft.showSquare && !draft.selectedSeg ? '가, 나, 다, 라 중 한 선분을 누르면 삼각자를 대 볼 수 있어요.' : '선분을 고른 뒤 ‘삼각자로 직각 확인’을 눌러 보세요.';
 
           const top1 = linePt(-40, false), top2 = linePt(470, false);
           const bot1 = linePt(-40, true), bot2 = linePt(470, true);
@@ -1830,7 +1865,7 @@
               <g id="rulerGroup" transform="translate(${draft.ruler.x},${draft.ruler.y}) rotate(${draft.ruler.rot})" style="cursor:grab;">
                 <rect x="-12" y="0" width="264" height="36" rx="5" fill="rgba(250, 232, 185, 0.92)" stroke="#9a7236" stroke-width="2"/>
                 ${ticks}
-                <text x="246" y="28" font-size="9" font-weight="800" fill="#6b4c0e">cm</text>
+                <text x="220" text-anchor="middle" y="28" font-size="9" font-weight="800" fill="#6b4c0e">cm</text>
               </g>
             `;
           }
@@ -2353,7 +2388,7 @@
          ======================================================================== */
       const CLASSIFY_SHAPES = [
         { id: '가', name: '일반 사다리꼴', pts: '30,20 70,20 90,80 10,80', fill: '#fff3cd', note: '위·아래 한 쌍만 평행해요.' },
-        { id: '나', name: '일반 평행사변형', pts: '30,20 90,20 70,80 10,80', fill: '#e1f3e6', note: '두 쌍이 평행하지만 네 변 길이가 다르고 직각이 없어요.' },
+        { id: '나', name: '일반 평행사변형', pts: '30,20 90,20 70,80 10,80', fill: '#e1f3e6', note: '마주 보는 두 쌍의 변이 평행하고 이웃한 두 변의 길이가 달라요. 직각은 없어요.' },
         { id: '다', name: '일반 마름모', pts: '50,20 90,50 50,80 10,50', fill: '#fce4ec', note: '네 변의 길이가 모두 같지만 직각이 없어요.' },
         { id: '라', name: '일반 직사각형', pts: '10,30 90,30 90,70 10,70', fill: '#e2f0fb', note: '네 각이 모두 직각이지만 가로와 세로 길이가 달라요.' },
         { id: '마', name: '45° 기울어진 정사각형', pts: '50,10 90,50 50,90 10,50', fill: '#f3e8ff', note: '기울어져 있지만 네 변의 길이가 모두 같고 네 각이 모두 90°인 정사각형이에요!' }
@@ -2535,11 +2570,11 @@
               <rect x="155" y="156" width="56" height="24" rx="7" fill="${bIdx === 0 ? '#fff4d6' : '#f4ebd8'}" stroke="${bIdx === 0 ? '#b9821f' : '#cbbba0'}" stroke-width="2"/>
               <text x="183" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#293329">${bIdx === 0 ? (draft.val ? draft.val + ' cm' : 'ㄱ cm') : '6 cm'}</text>
               <!-- ㄴ -->
-              <rect x="218" y="122" width="48" height="24" rx="7" fill="${bIdx === 1 ? '#fff4d6' : '#f4ebd8'}" stroke="${bIdx === 1 ? '#b9821f' : '#cbbba0'}" stroke-width="2"/>
-              <text x="242" y="139" text-anchor="middle" font-size="13" font-weight="800" fill="#293329">${bIdx === 1 ? (draft.val ? draft.val + '°' : 'ㄴ°') : bIdx > 1 ? '115°' : 'ㄴ°'}</text>
+              <rect x="198" y="122" width="48" height="24" rx="7" fill="${bIdx === 1 ? '#fff4d6' : '#f4ebd8'}" stroke="${bIdx === 1 ? '#b9821f' : '#cbbba0'}" stroke-width="2"/>
+              <text x="222" y="139" text-anchor="middle" font-size="13" font-weight="800" fill="#293329">${bIdx === 1 ? (draft.val ? draft.val + '°' : 'ㄴ°') : bIdx > 1 ? '115°' : 'ㄴ°'}</text>
               <!-- ㄷ -->
-              <rect x="268" y="48" width="46" height="24" rx="7" fill="${bIdx === 2 ? '#fff4d6' : '#f4ebd8'}" stroke="${bIdx === 2 ? '#b9821f' : '#cbbba0'}" stroke-width="2"/>
-              <text x="291" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="#293329">${bIdx === 2 ? (draft.val ? draft.val + '°' : 'ㄷ°') : 'ㄷ°'}</text>
+              <rect x="237" y="48" width="46" height="24" rx="7" fill="${bIdx === 2 ? '#fff4d6' : '#f4ebd8'}" stroke="${bIdx === 2 ? '#b9821f' : '#cbbba0'}" stroke-width="2"/>
+              <text x="260" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="#293329">${bIdx === 2 ? (draft.val ? draft.val + '°' : 'ㄷ°') : 'ㄷ°'}</text>
             </svg>
           ` : `
             <svg class="svg-stage" viewBox="0 0 420 190" aria-label="마름모 표지판 도면">
@@ -2560,7 +2595,7 @@
             </div>
             <div class="tool-strip">
               ${bIdx > 0 ? `<button type="button" id="prevBpBtn" class="btn-ghost">← 이전 문항</button>` : ''}
-              ${[6, 65, 90, 115].map((n) => `<button type="button" class="pad-btn" data-quick="${n}">${n}</button>`).join('')}
+              ${(bIdx === 0 ? [4, 5, 6, 7] : [55, 65, 90, 115]).map((n) => `<button type="button" class="pad-btn" data-quick="${n}">${n}</button>`).join('')}
             </div>
           `;
 
@@ -2619,7 +2654,7 @@
             return;
           }
           if (Number(draft.val) === q.ans) {
-            markCleared(`정답이에요! ${q.label}은(는) <strong>${q.ans}${q.unit}</strong>예요.`, bIdx === 3 ? '표지판 꾸미러 가기 →' : '다음 빈칸으로 →');
+            markCleared(`${['윗변과 마주 보는 아랫변도 6 cm예요.', '마주 보는 두 각의 크기는 115°로 같아요.', '이웃한 두 각의 합은 180°이므로 65°예요.', '마름모의 두 대각선은 90°로 만나요.'][bIdx]}`, bIdx === 3 ? '표지판 꾸미러 가기 →' : '다음 빈칸으로 →');
           } else {
             const hints = [
               '평행사변형은 마주 보는 두 변의 길이가 같아요. 윗변이 6 cm예요.',

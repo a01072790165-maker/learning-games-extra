@@ -70,7 +70,7 @@ button{touch-action:manipulation}
 .basket[data-just-moved=from] strong{color:#634685}
 .basket[data-just-moved=to] strong{color:#226548}
 .basket[aria-pressed=true],.strip.used,.record.used,.choice-btn[aria-pressed=true]{box-shadow:inset 0 0 0 2px #4e835e;background:var(--light);border-color:#4e835e}
-.basket .stack{position:relative;width:100%;height:clamp(88px,min(21vw,21dvh),156px);display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;--nut-size:clamp(8px,min(1.5vw,1.65dvh),14px)}
+.basket .stack{position:relative;width:100%;height:clamp(88px,min(21vw,21dvh),156px);display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;--nut-size:min(clamp(8px,min(1.5vw,1.65dvh),14px),calc((100% - 19px) / var(--stack-rows,8)))}
 .basket-rim{display:block;width:min(78%,72px);height:9px;border-radius:3px 3px 9px 9px;background:repeating-linear-gradient(90deg,#b58952 0 6px,#9d7340 6px 10px);border:1px solid #7d592e;margin-top:1px}
 .nut,.nut-slot{display:block;width:clamp(17px,3vw,26px);height:var(--nut-size,14px);background:linear-gradient(#785235 0 32%,#c78b48 34% 100%);border:1px solid #765232;border-radius:60% 60% 50% 50%;flex:none}
 .nut.top-nut{box-shadow:0 -1px 0 #fff4d2 inset}

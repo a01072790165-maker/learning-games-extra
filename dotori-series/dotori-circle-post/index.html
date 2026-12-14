@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>도토리마을 우체국 · 둥근 등불 배달</title>
   <link rel="preload" as="image" href="assets/resident-0.png">
-  <link rel="preload" as="image" href="assets/circle-art/wheel.png">
+  <link rel="preload" as="image" href="assets/circle-art/story-wheel-v2.jpg">
   <link rel="stylesheet" href="post.css">
   <link rel="stylesheet" href="circle-post.css?v=story-art-first-1206">
-<style>#menu{min-width:44px;min-height:44px}</style><style>header .brand{position:relative;padding-left:54px!important}header .brand .cy{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px #b99d67}header .brand .by{display:block;font:bold 14px/1.25 "Malgun Gothic",sans-serif;color:#126256;letter-spacing:0}@media(max-width:680px){header .brand{padding-left:40px!important}header .brand .cy{width:28px;height:28px;left:6px}header .brand .by{font-size:12px}}</style></head>
+<style>#menu{min-width:44px;min-height:44px}</style><link rel="modulepreload" href="scene.mjs">
+<link rel="modulepreload" href="lib/three.module.min.js">
+<style>header .brand{position:relative;padding-left:54px!important}header .brand .cy{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px #b99d67}header .brand .by{display:block;font:bold 14px/1.25 "Malgun Gothic",sans-serif;color:#126256;letter-spacing:0}@media(max-width:680px){header .brand{padding-left:40px!important}header .brand .cy{width:28px;height:28px;left:6px}header .brand .by{font-size:12px}}</style></head>
 <body>
   <canvas id="world" aria-label="도토리마을 입체 지도"></canvas>
 
@@ -63,6 +65,7 @@
   </dialog>
 
   <p id="live" class="sr" aria-live="polite"></p>
-  <script type="module" src="circle-post.mjs?v=story-art-first-1206"></script>
+  <link rel="stylesheet" href="lantern-lab.css">
+  <script type="module" src="circle-post.mjs?v=festival7"></script>
 </body>
 </html>

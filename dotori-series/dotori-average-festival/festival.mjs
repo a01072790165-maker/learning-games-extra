@@ -14,13 +14,17 @@ const stops=['r0','P','P','P','r3','H','H','H'];
 const places={r0:'모모의 우편함',P:'우체국 작업대',r3:'길 옆 잔치 마당',H:'바다 선착장'};
 const titles=['모모의 부탁','도토리를 고르게 담아요','옮기기 전과 비교해요','고리를 모아 나눠요','두 팀의 평균 점수를 비교해요','비어 있는 등불 기록을 채워요','마지막 등불을 밝혀요','평균 잔치가 열렸어요!'];
 const hints=['모모가 저녁 잔치 바구니를 들고 기다려요.','잔치 깃발을 따라 작업대에서 도토리를 고르게 담아요.','옮기기 전 높이와 전체 24개를 비교해요.','고리 띠를 모두 모아 네 칸에 똑같이 나눠요.','참가자 수가 다른 두 팀을 공평하게 비교해요.','비에 지워진 마지막 집의 등불 기록을 찾아요.','네 집의 불빛을 켜기 전에 한 가지만 떠올려요.','모모 “네 집의 불빛을 찾았어. 이제 잔치를 열자!”'];
-const initial=()=>({stage:0,baskets:[...original],undo:null,history:[],picked:null,above:null,below:null,strips:[],split:false,compared:[],teamHint:false,bands:0,known:[],answer:'',wrongAnswer:null,reflection:false,resumeStop:'start'});
+const initial=()=>({stage:0,baskets:[...original],undo:null,history:[],picked:null,above:null,below:null,strips:[],split:false,compared:[],teamHint:false,bands:0,bandHouses:[],known:[],answer:'',wrongAnswer:null,reflection:false,resumeStop:'start'});
 
 let state=initial();
 try{
  const saved=JSON.parse(localStorage.getItem(key));
  if(saved&&Number.isInteger(saved.stage)&&saved.stage>=0&&saved.stage<=7&&validBaskets(saved.baskets)){
   const history=Array.isArray(saved.history)?saved.history.filter(validBaskets).slice(-16):(validBaskets(saved.undo)?[saved.undo]:[]);
+  const bands=Number.isInteger(saved.bands)?Math.max(0,Math.min(4,saved.bands)):0;
+  const selected=uniqueIndices(saved.bandHouses,4);
+  // Earlier saves filled houses from the left and recorded only a count.
+  const bandHouses=selected.length===bands?selected:Array.from({length:bands},(_,i)=>i);
   state={
    ...state,
    ...saved,
@@ -33,7 +37,7 @@ try{
    split:Boolean(saved.split)&&uniqueIndices(saved.strips,4).length===4,
    compared:uniqueIndices(saved.compared,2),
    teamHint:Boolean(saved.teamHint),
-   bands:Number.isInteger(saved.bands)?Math.max(0,Math.min(4,saved.bands)):0,
+   bands,bandHouses,
    known:uniqueIndices(saved.known,3),
    answer:typeof saved.answer==='string'?saved.answer.slice(0,3):'',
    wrongAnswer:Number.isInteger(saved.wrongAnswer)?saved.wrongAnswer:null,
@@ -42,6 +46,14 @@ try{
  }
 }catch{}
 
+// Restoring at the baskets skips the story panel that normally loads this artwork.
+if(state.stage===1||state.stage===2){
+ for(const file of ['workbench-acorn','momo-acorn-fair','mission-wood-gpt']){
+  const link=document.createElement('link');
+  link.rel='preload';link.as='image';link.href='assets/'+file+'.webp';
+  document.head.append(link);
+ }
+}
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='진행 저장됨';}
  catch{$('saved').textContent='이 브라우저에 진행을 저장할 수 없어요.';}
@@ -147,10 +159,11 @@ scene.world.scene.add(sampleBaskets);
 let message='',storyMoved=false,lastMove=null,basketTouched=state.baskets.some((n,i)=>n!==original[i])||Boolean(state.history?.length),drag=null,lastBasketPointerUp=-Infinity,worldTap=null;
 const dragNut=make('span','nut drag-nut');dragNut.hidden=true;dialog.append(dragNut);
 
+const openLabels=['모모의 부탁 듣기','바구니 열기','바구니 비교하기','고리 나누기','두 팀 비교하기','등불 기록 보기','마지막 등불 보기','잔치 엽서 보기'];
 function renderPin(destination,near){
  const seal=make('span','pin-seal');seal.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+(near?'m4 12 5 5 11-12':'M5 21V3h13l-3 4 3 4H5')+'"/></svg>';seal.setAttribute('aria-hidden','true');
  const label=make('span','pin-label',places[destination]);
- label.append(make('small','',near?'눌러서 활동 열기':'눌러서 걸어가기'));
+ label.append(make('small','',near?openLabels[state.stage]:'눌러서 걸어가기'));
  pin.replaceChildren(seal,label);
  pin.classList.toggle('ready',near);
 }
@@ -162,7 +175,7 @@ function renderWorld(){
  $('eyebrow').textContent=done?'잔치 준비 완료':places[destination];
  $('title').textContent=titles[state.stage];
  $('hint').textContent=state.stage===0?'네 집에 도토리를 고르게 나눠 줄래?':near&&!done?'도착했어요. 바로 시작해 볼까요?':hints[state.stage];
- $('actions').replaceChildren(button(near||done?'활동 열기':places[destination]+' 쪽으로 걷기',go,{primary:true}));
+ $('actions').replaceChildren(button(near||done?openLabels[state.stage]:places[destination]+' 쪽으로 걷기',go,{primary:true}));
  renderPin(destination,near);
  pin.hidden=done;
  $('festivalLights').hidden=!done;
@@ -194,12 +207,13 @@ function open(){
  renderPanel();if(!dialog.open)dialog.showModal();
  syncViewport();requestAnimationFrame(syncAnswerView);
 }
+let autoWalkAfterTask=null;
 function advance(stage){
  const previousStop=stop();
  state.stage=stage;state.picked=null;message='';storyMoved=false;lastMove=null;
  state.resumeStop=stage===7?'H':stop()!==previousStop?previousStop:stop();
  save();renderWorld();
- if(stage===1||stage===4||stage===5){dialog.close();return;}
+ if(stage===1||stage===4||stage===5){autoWalkAfterTask=stop();dialog.close();return;}
  dialog.scrollTop=0;
  renderPanel();
 }
@@ -350,7 +364,7 @@ function renderPanel(){
  else if(stage===6){
   const topBoard=board();topBoard.append(buildHouseSummary(true));
   panel.append(buildPostcard());
-  explain('4번 집 기록이 11개로 채워지고 마지막 등불이 켜졌어요! 도토리를 옮겨도 전체가 그대로인 까닭은 뭘까요?');
+  explain('4번 집의 등불은 11개였어요. 이제 첫 번째 부탁을 떠올려 봐요. 도토리를 다른 바구니로 옮겨도 왜 모두 24개였을까요?');
   const rightBtn=button('도토리를 더하거나 빼지 않았어요',()=>{state.reflection=true;update('맞아요. 담긴 자리가 바뀌어도 전체 24개는 같아요.');},{cls:'choice-btn'});
   rightBtn.setAttribute('aria-pressed',String(state.reflection));
   const distractorBtn=button('바구니 높이가 같아졌어요',()=>update('높이는 같아졌어요. 도토리 자체를 더하거나 뺐는지도 떠올려 봐요.'),{cls:'choice-btn'});
@@ -375,7 +389,7 @@ function renderPanel(){
   if(nextInput){
    nextInput.focus({preventScroll:true});
    const pos=Math.min(caret,nextInput.value.length);
-   nextInput.setSelectionRange(pos,pos);
+   if(state.wrongAnswer!=null)nextInput.select();else nextInput.setSelectionRange(pos,pos);
   }
  }
  syncAnswerView();
@@ -433,6 +447,9 @@ function renderBaskets(review){
  );
  panel.append(totalBar);
  const area=board('basket-grid harvest-board');
+ // Keep all four stacks on one scale, including the empty space left by a move.
+ const rows=Math.max(...state.baskets.map((n,i)=>n+Number(activeMove?.from===i)));
+ area.style.setProperty('--stack-rows',Math.max(8,rows));
  state.baskets.forEach((count,i)=>{
   const b=button((i+1)+'번',()=>{if(review)compareBasket(i);else tapBasket(i);},{touch:review});
   b.className='basket';b.dataset.basket=i;b.setAttribute('aria-label',(i+1)+'번 바구니, '+count+'개');
@@ -568,25 +585,31 @@ function renderTeams(){
 
 function renderLanternRecord(){
  const clue=make('div','clue-note');
- clue.append(make('span','','도토리·고리 도장 단서 · 평균 10개 × 4집으로 전체를 먼저 구해요'),make('span','','네 집 평균 10개'));
+ clue.append(make('span','','비가 오기 전의 등불 기록'),make('span','','네 집 평균 10개'));
  const summary=buildHouseSummary(false);
- if(state.bands<4)explain('한 집에 10개씩 놓아요. 네 집 평균이 10개일 때 전체 등불 수를 먼저 구해요.');
+ if(state.bands<4)explain('네 집에 똑같이 나눠 놓으면 한 집에 10개예요. 빈칸을 눌러 전체 개수를 구해 보세요.');
  else if(state.known.length<3)explain('전체는 40개예요. 비에 젖지 않은 1~3번 집 기록(9·12·8개)을 눌러 옮겨요.');
- else explain('빈집 기록을 적어요. 전체 40개에서 세 집 합 29개를 빼면 4번 집은 몇 개일까요?');
+ else explain('네 집의 평균이 10개라면, 비에 번진 4번 집의 기록은 몇 개일까요?');
 
  const area=board();area.append(clue,summary);
+ function addBand(i){
+  if(state.bandHouses.includes(i)||i===undefined)return;
+  state.bandHouses.push(i);
+  state.bands=state.bandHouses.length;
+  update(state.bands===4?'네 집에 10개씩 놓으면 전체는 40개예요.':'10개씩 '+state.bands+'집 = '+(state.bands*10)+'개');
+ }
  const slots=make('div','record-grid');
  for(let i=0;i<4;i++){
-  if(i<state.bands){
-   slots.append(make('span','rail-cell filled',(i+1)+'번째 집 · 평균 10개'));
+  if(state.bandHouses.includes(i)){
+   slots.append(make('span','rail-cell filled',(i+1)+'번 집 · 10개씩'));
   }else if(state.bands<4){
-   const sb=button((i+1)+'번째 집 · 빈 칸',()=>{state.bands++;update(state.bands===4?'네 집 평균 10개씩, 전체는 40개예요.':'10개씩 '+state.bands+'집 = '+(state.bands*10)+'개');},{cls:'slot-btn'});
+   const sb=button((i+1)+'번 집 · 빈칸',()=>addBand(i),{cls:'slot-btn'});
    slots.append(sb);
   }
  }
  area.append(slots);
  if(state.bands<4){
-  actions(button('평균 10개 띠 놓기',()=>{state.bands++;update(state.bands===4?'네 집 평균 10개씩, 전체는 40개예요.':'10개씩 '+state.bands+'집 = '+(state.bands*10)+'개');},{primary:true}));
+  actions(button('다음 빈칸에 10개 놓기',()=>addBand([0,1,2,3].find(i=>!state.bandHouses.includes(i))),{primary:true}));
   return;
  }
  area.append(make('p','equation','10 × 4 = 40개'));
@@ -598,8 +621,11 @@ function renderLanternRecord(){
  known.append(make('span','rail-cell','4번 집 · ? 개'));area.append(known);
  if(state.known.length!==3)return;
 
- const knownSum=sum(records),wrongTotal=state.wrongAnswer===null?null:knownSum+state.wrongAnswer;
- const bars=make('div','compare-bars');
+ const knownSum=sum(records),bars=make("div","compare-bars");
+ function drawComparison(){
+ bars.replaceChildren();
+ const wrongTotal=state.wrongAnswer===null?null:knownSum+state.wrongAnswer;
+ 
  if(wrongTotal!==null&&wrongTotal<40){
   const head=make('div','shortfall-head');
   head.append(make('span','','전체 40개 막대에서 '+(40-wrongTotal)+'개 모자라요'),make('span','','합 '+wrongTotal+'개 / 목표 40개'));
@@ -627,13 +653,18 @@ function renderLanternRecord(){
   const gap=make('span','bar-fill gap');gap.style.width=((40-knownSum)/40*100)+'%';curTrack.append(gap);
   curRow.append(make('span','','세 집 29개'),curTrack,make('span','','+ ?개'));
  }
- bars.append(goalRow,curRow);area.append(bars);
+ bars.append(goalRow,curRow);
+ }
+ drawComparison();area.append(bars);
 
  const form=make('form','answer-row'),input=make('input');
  input.type='text';input.inputMode='numeric';input.maxLength=3;input.placeholder='?';input.value=state.answer;
  input.setAttribute('aria-label','빠진 집의 등불 수');
+ if(state.wrongAnswer!=null)input.addEventListener('click',()=>{if(state.wrongAnswer!=null)input.select();},{once:true});
  input.addEventListener('focus',()=>requestAnimationFrame(syncAnswerView));
- input.addEventListener('input',()=>{state.answer=input.value;state.wrongAnswer=null;save();syncAnswerView();});
+ input.addEventListener('input',()=>{state.answer=input.value;
+  if(state.wrongAnswer!=null){state.wrongAnswer=null;drawComparison();}
+  message='';panel.querySelector('.message').textContent='';save();syncAnswerView();});
  const submit=button('기록 확인',()=>form.requestSubmit(),{primary:true});
  submit.addEventListener('pointerdown',e=>e.preventDefault());
  form.append(input,make('span','','개'),submit);
@@ -690,6 +721,8 @@ dialog.addEventListener('cancel',e=>{
 dialog.addEventListener('close',()=>{
  drag=null;dragNut.hidden=true;dialog.classList.remove('festival-menu');
  dialog.scrollTop=0;scene.pause(false);renderWorld();
+ const target=autoWalkAfterTask;autoWalkAfterTask=null;
+ if(target===stop()&&!scene.near(target))scene.travel(target);
 });
 
 worldCanvas.addEventListener('pointerdown',e=>{
@@ -767,6 +800,15 @@ const harborAnchor={x:0,y:0,z:0};
 function track(now){
  if(!dialog.open&&now-lastMarkerUpdate>=33){
   lastMarkerUpdate=now;
+    const walkingButton = $('actions').firstElementChild;
+    if (state.stage !== 7 && walkingButton && !scene.near(stop())) {
+      const walking = scene.walkingTo === stop();
+      if (walkingButton.disabled !== walking) {
+        if (walking) walkingButton.dataset.routeLabel = walkingButton.textContent;
+        walkingButton.disabled = walking;
+        walkingButton.textContent = walking ? walkingButton.textContent.replace(' 쪽으로 걷기', ' · 가는 중…') : walkingButton.dataset.routeLabel;
+      }
+    }
   const p=scene.project(stop());
   if(p&&!pin.hidden){
    const blocks=[$('task'),$('movement'),document.querySelector('.brand'),document.querySelector('header nav')].map(e=>e.getBoundingClientRect());
@@ -785,6 +827,7 @@ function track(now){
    }
   }
  }
+ if(dialog.open){dialog.addEventListener("close",()=>requestAnimationFrame(track),{once:true});return;}
  requestAnimationFrame(track);
 }
 $('saved').textContent=state.stage?'하던 준비를 이어가요':'자동 저장';

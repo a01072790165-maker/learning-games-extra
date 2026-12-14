@@ -1,3 +1,4 @@
+import {walkHeight} from '../dokdo-post-game/village/dokdo-terrain.mjs?v=tablet-performance-20261202';
 import {createScene} from '../dokdo-post-game/scene.mjs';
 import * as THREE from '../dokdo-post-game/lib/three.module.min.js';
 
@@ -24,6 +25,16 @@ scene.setIsland(asking || home ? 'main' : 'mist', stop);
 scene.walk(stop);
 if(asking){
   const p=scene.point(stop);
+  // Keep the player beside Soli, within talking distance and clear of the easel.
+  scene.world.player.g.position.set(p.x+.88,p.y,p.z-.36);
+  const frameRequest = () => {
+    scene.follow();
+    if(scene.world.aspect < .8) scene.zoom(2.45 - scene.world.targetZoom);
+    scene.world.zoom = scene.world.targetZoom;
+    scene.world.resize();
+  };
+  frameRequest();
+  matchMedia("(max-aspect-ratio: 4/5)").addEventListener("change", frameRequest);
   const easel=new THREE.Group();
   easel.position.set(p.x-1.6,p.y,p.z+.45);easel.rotation.y=.58;
   const timber=new THREE.MeshStandardMaterial({color:0x9e7149,roughness:1});
@@ -49,7 +60,24 @@ if(asking){
   }
   scene.world.scene.add(easel);
 }
+let signBase;
 if (!asking && !home) {
+  // Start a step up the boardwalk so the receiver remains visible beside the player.
+  const landing = scene.point(stop);
+  const receiver = scene.world.people.find(person => person !== scene.world.player &&
+    person.g.visible && person.g.position.distanceTo(landing) < 1);
+  if (receiver) {
+    // The shared village resets the receiver to dock height every frame.
+    // Keep that anchor intact and raise its parent by the step height here.
+    const step = new THREE.Group();
+    const x = landing.x + .12, z = landing.z - 1.38;
+    step.position.y = walkHeight(x,z) - landing.y;
+    receiver.g.parent.add(step);
+    step.add(receiver.g);
+    receiver.g.position.set(x, landing.y, z);
+  }
+  const x = landing.x - .56, z = landing.z + .36;
+  scene.world.player.g.position.set(x, walkHeight(x, z, landing.y), z);
   const narrow = matchMedia('(max-width: 480px) and (orientation: portrait)');
   function frameExhibit() {
     scene.follow();
@@ -59,19 +87,49 @@ if (!asking && !home) {
   }
   frameExhibit();
   narrow.addEventListener('change', frameExhibit);
-  const p = scene.point(stop);
+  signBase = {x:landing.x-2.42, z:landing.z+.32};
+  signBase.y = walkHeight(signBase.x, signBase.z, landing.y);
   const socket = new THREE.Mesh(new THREE.CylinderGeometry(.16, .21, .16, 8),
     new THREE.MeshStandardMaterial({color:0x8f8571, roughness:1}));
-  socket.position.set(p.x - 1.85, p.y + .08, p.z + .32);
+  socket.position.set(signBase.x, signBase.y + .08, signBase.z);
   scene.world.scene.add(socket);
 }
 back.hidden = asking;
 back.onclick = () => !asking && !home && quest.signArtwork() ? quest.visitHome() : quest.closeVillage();
 if (home) back.textContent = '답장 읽기';
-inspect.onclick = () => {
+// An SVG used as an image cannot load the workbench's relative WebP references.
+// Embed only this sign's three layers, once for both the 3D sign and its preview.
+async function signImage(svg) {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  await Promise.all([...doc.querySelectorAll('image')].map(async layer => {
+    const name = layer.getAttribute('href');
+    if (!/^codex-art\/soli-(sign|(?:ribbon|stamp)-[123])\.webp$/.test(name)) return;
+    try {
+      const response = await fetch(new URL(name, import.meta.url), {signal: AbortSignal.timeout?.(8000)});
+      if (!response.ok) throw Error(name);
+      const blob = await response.blob();
+      if (!blob.size || !blob.type.startsWith("image/")) throw Error(name);
+      const data = await new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+      layer.setAttribute('href', data);
+    } catch {
+      if (layer.closest('pattern')) doc.querySelector('polygon').setAttribute('fill','#e2bd88');
+      layer.remove();
+    }
+  }));
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(doc));
+}
+let installedImage;
+inspect.onclick = async () => {
   const artwork = quest.signArtwork();
   if (!artwork || preview.open) return;
-  preview.querySelector('img').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(artwork);
+  const src = await (installedImage ??= signImage(artwork));
+  if (preview.open || !preview.isConnected) return;
+  preview.querySelector('img').src = src;
   preview.showModal();
   scene.pause(true);
 };
@@ -80,20 +138,20 @@ preview.addEventListener('close', () => {
   inspect.focus();
 });
 
-function placeArtwork(animate = false) {
+async function placeArtwork(animate = false) {
   const svg = quest.signArtwork();
   if (home || !svg || scene.world.scene.getObjectByName('soli-installed-sign')) return;
-  const texture = new THREE.TextureLoader().load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const src = await (installedImage ??= signImage(svg));
+  const texture = new THREE.TextureLoader().load(src);
   texture.colorSpace = THREE.SRGBColorSpace;
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.4),
     new THREE.MeshBasicMaterial({map:texture, transparent:true, alphaTest:.05, side:THREE.DoubleSide}));
   sign.name = 'soli-installed-sign';
-  const p = scene.point(stop);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(.055, .07, 1.05, 8),
     new THREE.MeshStandardMaterial({color:0x986938, roughness:1}));
-  post.position.set(p.x - 1.85, p.y + .5, p.z + .32);
+  post.position.set(signBase.x, signBase.y + .5, signBase.z);
   scene.world.scene.add(post);
-  sign.position.set(post.position.x, p.y + 1.66, post.position.z);
+  sign.position.set(signBase.x, signBase.y + 1.66, signBase.z);
   sign.rotation.y = .58;
   scene.world.scene.add(sign);
   if (animate && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
