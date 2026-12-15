@@ -9,9 +9,9 @@ export function entryOpening(onDone,sound){
   const dialog=el('dialog','entry-opening postal-opening'),video=el('video','entry-film');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');let filmRequested=!motion.matches;
   dialog.setAttribute('aria-label','도토리마을 독도우체국 오프닝');
-  video.src=asset('./assets/video/momo-request.mp4');video.poster=asset('./assets/video/momo-request.webp');
+  video.src=asset('./assets/video/momo-request.mp4');
   video.muted=true;video.autoplay=filmRequested;video.playsInline=true;video.preload=filmRequested?'auto':'none';video.setAttribute('aria-label','모모가 바다빛 컵을 들어 보여요');
-  dialog.style.setProperty('--entry-poster',`url("${video.poster}")`);
+  dialog.style.setProperty('--entry-poster',`url("${asset('./assets/video/momo-request.webp')}")`);
   const skip=el('button','entry-skip','마을로 들어가기 →'),resume=el('button','entry-play','▶ 오프닝 재생'),title=el('strong','entry-title','도토리마을 독도우체국');
   skip.type=resume.type='button';resume.hidden=true;const postcard=el('section','entry-postcard'),picture=el('div','postcard-picture'),address=el('div','postcard-address');
   const entryImage=(file,cls)=>{

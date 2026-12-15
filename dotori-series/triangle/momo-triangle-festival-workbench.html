@@ -532,6 +532,11 @@
   }
 
   /* 768x1024 세로 태블릿 및 모바일 최적화 */
+  @media (min-width: 821px) and (max-height: 660px) {
+    .app { padding-block: 4px; gap: 6px; }
+    .desk { padding: 8px; }
+    .desk-inner { padding: 10px; gap: 8px; }
+  }
   @media (max-width: 820px) {
     .board-wrap, .ready-card {
       grid-template-columns: 1fr;
@@ -1627,7 +1632,7 @@ body:has(.cloth-flags) {
         liveMsg = '두 변의 길이가 같아요. 이제 한 각을 직각으로 맞춰요.';
       } else {
         liveType = 'ok';
-        liveMsg = `멋진 ${analysis.angleType}·이등변삼각 깃발이에요! 색·리본·우표를 고르고 ‘깃발 준비 끝’을 눌러요.`;
+        liveMsg = `멋진 ${analysis.angleType}·이등변삼각 깃발이에요! 바로 ‘깃발 준비 끝’을 눌러도 돼요.`;
       }
     } else if (!liveMsg) {
       liveMsg = `점 ${3 - state.q8Points.length}개를 더 찍어요. (터치 또는 방향키 + Enter, 되돌리기 가능)`;

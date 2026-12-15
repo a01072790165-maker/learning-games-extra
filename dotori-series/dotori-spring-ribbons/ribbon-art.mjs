@@ -1,3 +1,4 @@
+import {tulipImage} from "./tulip-art.mjs";
 export const WORKBENCH_STORAGE_KEY = 'dotori:spring-ribbon:kkomi:v1';
 
 export const BOUQUETS = {
@@ -62,8 +63,34 @@ export function svgBouquet(bouquetId, ribbonState = 'none', scope = bouquetId) {
       <linearGradient id="silk-${b.id}" x2=".4" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${b.ribbonDark}"/><stop offset=".45" stop-color="${b.ribbonSoft}"/><stop offset=".7" stop-color="${b.ribbonColor}"/><stop offset="1" stop-color="${b.ribbonDark}"/></linearGradient>
     </defs>
     <ellipse cx="90" cy="195" rx="44" ry="6" fill="#817351" opacity=".16"/>
-    <image href="${new URL(`./assets/codex/bouquet/${b.id === 'sakura' ? 'cherry' : b.id}.webp`, import.meta.url).href}" x="8" y="20" width="164" height="164" preserveAspectRatio="xMidYMid meet"/>
+    <image href="${b.id==="tulip"?tulipImage:new URL(`./assets/codex/bouquet/${b.id === 'sakura' ? 'cherry' : b.id}.webp`, import.meta.url).href}" x="8" y="20" width="164" height="164" preserveAspectRatio="xMidYMid meet"/>
     ${wrapPaper}
     ${ribbonSvg}
   </svg>`.replaceAll('-' + b.id, '-' + scope);
+}
+
+export function loadBouquetTexture(loader, svg, Texture) {
+  const source = svg.match(/<image\s+href="([^"]+)"/)?.[1];
+  const encode = markup => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+  if (!source || source.startsWith("data:")) return loader.load(encode(svg));
+  const texture = new Texture();
+  const cache = loadBouquetTexture.cache ??= new Map();
+  if (!cache.has(source)) {
+    const read = fetch(source).then(response => {
+      if (!response.ok) throw Error('Flower unavailable');
+      return response.blob();
+    }).then(blob => new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    }));
+    cache.set(source,read);
+  }
+  const tied = new Image();
+  tied.onload = () => {texture.image = tied; texture.needsUpdate = true;};
+  const fallback = () => {cache.delete(source);tied.onerror = null;tied.src = source;};
+  tied.onerror = fallback;
+  cache.get(source).then(url => {tied.src = encode(svg.replace(source,url));},fallback);
+  return texture;
 }

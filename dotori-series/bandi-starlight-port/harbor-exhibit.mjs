@@ -84,3 +84,18 @@ export function createHarborExhibit(scene, {label, lift, spread, zoom, portraitZ
     focus,
   };
 }
+
+// Arrival and steering stay under the scene controller.
+export function walkToHarborStop(scene, guide, target) {
+  if (guide.disabled || !scene.travel(target)) return;
+  const label = guide.textContent;
+  guide.textContent = '걸어가는 중…';
+  guide.disabled = true;
+  function track() {
+    if (!guide.isConnected) return;
+    if (scene.moving && !guide.hidden) return requestAnimationFrame(track);
+    if (guide.textContent === '걸어가는 중…') guide.textContent = label;
+    guide.disabled = false;
+  }
+  requestAnimationFrame(track);
+}

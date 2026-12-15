@@ -54,7 +54,13 @@ function openCloth({stage,saved,keep,done}) {
   const frame = host.start();
   if (frame) frame.title = '햇빛천 겹치기';
  },true);
- stage.append(open);
+ const scene=document.createElement('div');
+ scene.style.cssText='display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);padding:10px;width:100%;box-sizing:border-box';
+ const thumb=document.createElement('img');
+ thumb.alt='';thumb.style.cssText='width:36%;max-width:220px;height:clamp(88px,15vh,142px);object-fit:cover;border-radius:12px';
+ thumb.onerror=()=>thumb.remove();thumb.src=new URL('./assets/reward-suncloth.webp',import.meta.url).href;
+ const tools=document.createElement('div');tools.style.cssText='display:grid;justify-items:center;gap:10px;max-width:57%;word-break:keep-all;text-align:center;line-height:1.4';
+ tools.append('두 겹의 천이 겹치는 부분을 찾아봐요.',open);scene.append(thumb,tools);stage.replaceChildren(scene);
 }
 
 function draw(result) {

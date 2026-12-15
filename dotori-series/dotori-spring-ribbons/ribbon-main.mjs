@@ -1,9 +1,9 @@
 import { createScene } from '../dokdo-post-game/scene.mjs';
     import { ribbonStrollRouter } from './ribbon-route.mjs';
-    import { SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader } from '../dokdo-post-game/lib/three.module.min.js';
+    import { SRGBColorSpace, Sprite, SpriteMaterial, Texture, TextureLoader } from '../dokdo-post-game/lib/three.module.min.js';
     import { adaptRibbonHost } from './ribbon-village-entry.mjs';
     import { createRibbonJourney, STORAGE_KEY } from './ribbon-village.mjs';
-    import { BOUQUETS, WORKBENCH_STORAGE_KEY, svgBouquet } from './ribbon-art.mjs';
+    import { BOUQUETS, WORKBENCH_STORAGE_KEY, svgBouquet, loadBouquetTexture } from './ribbon-art.mjs';
     import { mongsilPlayer } from './cast.mjs?v=soft-wool';
     import { decorateRibbonVillage, placePlayerAtFirstImpression } from './ribbon-shop.mjs';
 
@@ -104,7 +104,7 @@ import { createScene } from '../dokdo-post-game/scene.mjs';
         const pick = button(label, () => {
           dialog.close();
           const next = journey.act(chapter);
-          if (next.step === 'P' && !next.canAct) journey.travel('P');
+          if (next.step === 'P' && !next.canAct) ribbonWalk(scene,journey,'P');
         });
         pick.setAttribute('aria-label', label);
         pick.innerHTML = `
@@ -164,7 +164,7 @@ import { createScene } from '../dokdo-post-game/scene.mjs';
         <div class="receipt-message"><small>독도 친구의 답장</small><h2 tabindex="-1">봄이 도착했어요!</h2>
           <p>${chapter === 1 ? '꽃이 반갑게 인사하는 것 같아. 창가에 둘게!' : '예쁜 리본 덕분에 우리 식탁도 봄이 됐어!'}</p></div>
         </div><div class="receipt-details"><b>${flowers.name}</b><span class="receipt-ribbon" style="--gift-ribbon:${flowers.ribbonColor}">${flowers.ribbonName}</span></div>`;
-      const back = button('부두로 걸어가기', () => { dialog.close(); journey.travel(); });
+      const back = button('부두로 걸어가기', () => { dialog.close(); ribbonWalk(scene,journey); });
       back.className = 'primary';
       const close = button('답장 닫기', () => dialog.close());
       close.className = 'quiet-control';
@@ -226,7 +226,7 @@ import { createScene } from '../dokdo-post-game/scene.mjs';
       flowerSprite.visible = Boolean(id);
       if (!id) return;
       if (!flowerMaps.has(id)) {
-        const map = textures.load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgBouquet(id, 'tied', 'carry')));
+        const map = loadBouquetTexture(textures, svgBouquet(id, 'tied', 'carry'), Texture);
         map.colorSpace = SRGBColorSpace;
         flowerMaps.set(id, map);
       }
@@ -273,11 +273,11 @@ import { createScene } from '../dokdo-post-game/scene.mjs';
       }
       const finished = state.allDelivered && state.step === 'r5';
       if (!finished) scene.walk(state.step);
-      const controls = finished ? (state.canAct ? [button('배달 앨범 보기', () => openDeliveryAlbum(journey.getState()))] : [button('꽃다발 보러 가기', () => { scene.walk('r5'); journey.travel('r5'); })]) : state.canAct
+      const controls = finished ? (state.canAct ? [button('배달 앨범 보기', () => openDeliveryAlbum(journey.getState()))] : [button('꽃다발 보러 가기', () => { scene.walk('r5'); ribbonWalk(scene,journey,'r5'); })]) : state.canAct
         ? state.step === 'r5'
           ? [button('주문 받기', () => openOrder(state))]
           : [button(action, () => stageAction(state))]
-        : [button(walkLabels[state.step], () => journey.travel())];
+        : [button(walkLabels[state.step], () => ribbonWalk(scene,journey))];
       if (controls.length) controls[0].className = 'primary';
       if (state.step === 'A' && state.delivered[state.chapter]) {
         controls.push(button('답장 다시 보기', () => showReceipt(journey.getState())));
@@ -306,3 +306,19 @@ import { createScene } from '../dokdo-post-game/scene.mjs';
       byId('hint').textContent = error.message;
       console.error(error);
     }
+
+function ribbonWalk(scene, journey, stop) {
+ const state=journey.travel(stop);
+ const el=document.querySelector('#actions button');
+ if (!el || !scene?.moving || state?.canAct || el.disabled) return state;
+ const label=el.textContent;
+ el.disabled=true;
+ el.textContent=label.includes('걸어가기')?label.replace('걸어가기','가는 중…'):'걸어가는 중…';
+ function check(){
+  if(!el.isConnected)return;
+  if(scene.moving && !journey.getState().canAct){requestAnimationFrame(check);return;}
+  el.disabled=false;el.textContent=label;
+ }
+ requestAnimationFrame(check);
+ return state;
+}

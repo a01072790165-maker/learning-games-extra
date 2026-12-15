@@ -99,3 +99,15 @@
   outline-color: #28746b;
   box-shadow: 0 4px 0 #84513134, 0 0 0 4px #579c8f44;
 }
+
+/* Dotori mission miniatures */
+#teaWork #pourKettle{width:124px;max-width:100%;background:transparent url("neon/fine-kettle.webp") center/contain no-repeat}
+#teaWork #pourKettle::before,#teaWork #pourKettle::after,#teaWork .pot-lid{display:none}
+#teaWork .pot{background:none;border:0;box-shadow:none;width:100%;border-radius:0}
+#teaWork .pot-window{inset:37% 40% 21% 40%;border:2px solid #125143;background:#f5f1d9;box-shadow:0 0 0 1px #ffe6a6;border-radius:8px}
+#teaWork .has-remainder .pot-window{border-color:#8c4613;box-shadow:0 0 0 3px #ffd88c}
+#teaWork #cups .cup{background:#fcf5e8 url("neon/fine-empty.webp") center top/auto 69% no-repeat;color:#573f29;box-shadow:none;padding:0 0 3px;border:1px solid #dfc7a7;height:84px;border-radius:12px;line-height:1.25}
+#teaWork #cups .cup.full{background:#fff1cc url("neon/fine-poured.webp") center top/auto 69% no-repeat;border:1px solid #bf7740;color:#713508}
+#teaWork #cups .cup::before{display:none}
+#teaWork #cups .cup.next{background-color:#e4f4e8;color:#153c2d;outline:2px dashed #28746b;outline-offset:1px;border-color:transparent}
+@media(max-width:600px){#teaWork #cups .cup{background-size:auto 59%;background-position:center 12%;height:67px;font-size:12px}#teaWork .pot-window{inset:38% 40% 24%}}

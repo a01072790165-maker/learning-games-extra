@@ -249,3 +249,22 @@ button.cue{animation:cuebtn 1.1s ease-in-out infinite;box-shadow:0 0 0 3px #f0c0
 .reward-art{display:block;width:100%;height:clamp(110px,22dvh,190px);object-fit:cover;object-position:center 30%;border-radius:12px;margin:0 0 8px;border:1px solid #c6aa77}
 @media(max-height:800px){.reward-art{height:110px}}
 .request-scene{display:block;width:100%;height:clamp(96px,18dvh,150px);object-fit:cover;object-position:center 35%;border-radius:12px;margin:0 0 8px;border:1px solid #c6aa77}
+
+/* Dotori mission miniatures */
+.seed-story.story-frames>div{
+ background-image:linear-gradient(to bottom,#fff9ecca,#fff5dc96 60%,#fff1d684),url("assets/seed-desk-bg.webp");
+ background-position:center;background-size:cover
+}
+.seed-story.story-frames>div:last-child{background-image:linear-gradient(to bottom,#fffde8a8,#f2f8d380),url("assets/seed-desk-bg.webp")}
+.seed-story .story-frame-label{z-index:3}
+
+.seed-story-basket{width:31%;left:2%;bottom:1%}
+.seed-story-start::after{left:50%;top:59%;height:8%;width:7%;transform:rotate(6deg)}
+.seed-story-start::before{left:40%;top:65%;transform:rotate(-29deg)}
+.opening-board .cell rect:not([fill="transparent"]){filter:drop-shadow(0 1px .7px #f5cc8e)}
+.opening-board .cell.planted .seed{filter:drop-shadow(0 2px 1px #34190699)}
+
+/* First action, removed by the existing first-touch state. */
+.work-right:has(.seed-before-touch){position:relative;align-self:stretch}
+.work-right:has(.seed-before-touch)::before{content:"빈 흙칸을 누르면 씨앗이 심어져요.";position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;padding:0 8px 10px;text-align:center;color:#523e27;font-weight:700;line-height:1.45;word-break:keep-all;pointer-events:none;background:url("assets/seed-story-seeds.webp") center 16% /auto min(53%,120px) no-repeat}
+@media(max-height:560px){.work-right:has(.seed-before-touch)::before{background:none;padding:0;align-items:center;font-size:14px}}

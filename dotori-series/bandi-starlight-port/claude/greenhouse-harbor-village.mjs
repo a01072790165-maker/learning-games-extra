@@ -4,7 +4,7 @@ import {GLTFLoader} from '../../dokdo-post-game/village/vendor/three-r162/GLTFLo
 import * as THREE from '../../dokdo-post-game/lib/three.module.min.js';
 import {createGreenhouseDisplay,createGreenhouseWelcome} from './greenhouse-display.mjs';
 import {lightHarborEvening} from '../harbor-evening.mjs';
-import {createHarborExhibit} from '../harbor-exhibit.mjs';
+import {createHarborExhibit, walkToHarborStop} from '../harbor-exhibit.mjs';
 
 const {AnimationMixer,Group} = THREE;
 
@@ -41,6 +41,7 @@ try {
   const frame = document.getElementById('bench');
   const open = document.getElementById('openBench');
   const guide = document.getElementById('guideResident');
+  guide.textContent='온실로 걷기';
   const next = document.getElementById('nextStep');
   const missionId = 'bandi-r4-dandan-greenhouse';
   const rewardKey = missionId+':cover-v1';
@@ -99,7 +100,7 @@ try {
     }
   }
 
-  guide.addEventListener('click',()=>scene.travel(resident));
+  guide.addEventListener('click',()=>walkToHarborStop(scene, guide, resident));
   open.addEventListener('click',()=>{
     if (!scene.near(resident) || dialog.open) return;
     scene.stop();

@@ -351,25 +351,30 @@ export function mountMomoTriangleScene(entry = window.MomoTriangleFestivalEntry)
 
     updateWalkGuide(route, forceGuide);
 
-    if (objectiveText) {
+    if (objectiveText && objectiveText.textContent !== route.label) {
       objectiveText.textContent = route.label;
     }
     if (spotLabel) {
-      spotLabel.textContent = nearId
+      const locationLabel = nearId
         ? `현재 위치: ${SPOT_NAMES[nearId]}`
         : '현재 위치: 도토리마을 숲길';
+      if (spotLabel.textContent !== locationLabel) spotLabel.textContent = locationLabel;
     }
 
     if (!contextActionBtn) return;
 
-    contextActionBtn.className = 'btn btn-primary';
-    contextActionBtn.disabled = true;
-    contextActionBtn.onclick = null;
+    // Polling also runs between taps. Keep keyboard focus and the existing text node
+    // when the same action is still available.
+    const action = (label, disabled = false, theme = 'btn btn-primary') => {
+      if (contextActionBtn.className !== theme) contextActionBtn.className = theme;
+      if (contextActionBtn.disabled !== disabled) contextActionBtn.disabled = disabled;
+      if (label != null && contextActionBtn.textContent !== label) contextActionBtn.textContent = label;
+      if (disabled) contextActionBtn.onclick = null;
+    };
 
     // 1. 초록 조끼 모모 앞에서 찢어진 깃발 부탁 받기
     if (state.workbenchStatus === 'idle' && nearId === SPOTS.MOMO) {
-      contextActionBtn.disabled = false;
-      contextActionBtn.textContent = '초록 조끼 모모 부탁 듣기';
+      action('초록 조끼 모모 부탁 듣기');
       contextActionBtn.onclick = () => openMomoRequestAtHome();
       return;
     }
@@ -379,32 +384,38 @@ export function mountMomoTriangleScene(entry = window.MomoTriangleFestivalEntry)
       (state.workbenchStatus === 'accepted' || state.workbenchStatus === 'in_progress') &&
       nearId === SPOTS.PACK
     ) {
-      contextActionBtn.disabled = false;
-      contextActionBtn.textContent = state.workbenchStatus === 'in_progress'
+      action(state.workbenchStatus === 'in_progress'
         ? '삼각 깃발 이어 만들기'
-        : '우체국 작업대 열기';
+        : '우체국 작업대 열기');
       contextActionBtn.onclick = () => entry.openWorkbench();
       return;
     }
 
     // 3. 깃발 준비 완료 후 마을 선착장 축제 마당에서 사슴에게 직접 전달
     if (state.canDeliverInVillage && isAtFestivalYard()) {
-      contextActionBtn.className = 'btn btn-warm';
-      contextActionBtn.disabled = false;
-      contextActionBtn.textContent = '사슴에게 삼각 깃발 전하기';
+      action('사슴에게 삼각 깃발 전하기', false, 'btn btn-warm');
       contextActionBtn.onclick = () => entry.triggerFestivalDelivery();
       return;
     }
 
     // 4. 전달 완료 후 언제든 완성된 축제 마당 깃발 다시 보기
     if (state.isDeliveredInVillage) {
-      contextActionBtn.disabled = false;
-      contextActionBtn.textContent = '축제 마당 깃발 다시 보기';
+      action('축제 마당 깃발 다시 보기');
       contextActionBtn.onclick = () => entry.showFestivalFinale(state);
       return;
     }
 
-    contextActionBtn.textContent = route.label;
+    if (!route.spotId) return action(null, true);
+    const target = route.spotId;
+    const place = {r0: '모모에게', P: '우체국 작업대로', H: '축제 마당으로'}[target];
+    const walking = scene.walkingTo === target;
+    action(place + (walking ? ' 가는 중…' : ' 걷기'), walking);
+    if (!walking) contextActionBtn.onclick = () => {
+      if (paused || isNearSpot(target) || getActiveRouteStep(entry.adapter.getState()).spotId !== target) return;
+      scene.follow();
+      if (scene.travel(target)) syncSceneControls();
+      else showDialog('화살표를 따라 길을 눌러 보세요.');
+    };
   }
 
   function onArrive(spotId) {

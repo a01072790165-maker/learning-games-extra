@@ -19,7 +19,7 @@ async function loadMongsil(){
  return gltf.loadAsync(source.href);
 }
 
-const loader=new T.TextureLoader();
+const loader=new T.TextureLoader().setCrossOrigin(undefined);
 function picture(file,height){
  const map=loader.load(file);map.colorSpace=T.SRGBColorSpace;
  const sprite=new T.Sprite(new T.SpriteMaterial({map,alphaTest:.4,transparent:false,depthWrite:true}));

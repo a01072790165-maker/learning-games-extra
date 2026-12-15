@@ -103,3 +103,8 @@ dialog.post-menu{border:1px solid #c4b996;border-radius:28px;box-shadow:0 12px 0
 @media(prefers-reduced-motion:reduce){.post-menu .menu-grid button{transition:none}}
 
 .graphics-recovery{position:fixed;z-index:2000;inset:40% 10% auto;padding:24px;background:#fff9e9;color:#345e4c;border-radius:24px;text-align:center;font-weight:700;pointer-events:none}.graphics-recovery[hidden]{display:none}
+
+#task #actions [data-walk-label]{flex:1 1 135px;min-width:0;width:auto;padding-inline:6px;word-break:keep-all}
+#task #actions:has([data-walk-label]) button:not([data-walk-label],.route-overview){flex:1 1 100%;width:100%;min-height:44px;padding-block:7px}
+#task #actions:has([data-walk-label]){gap:7px}
+#task #actions .route-overview{flex:0 0 58px;width:58px;min-height:48px;padding:6px}

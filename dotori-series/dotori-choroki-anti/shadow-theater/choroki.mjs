@@ -245,9 +245,11 @@ export function start(ep) {
   if (l.kind === 'show' && near && !show.visible) { show.pop(); chime(); }
   scene.walk(l.stop);
   $('eyebrow').textContent = eyebrow;
-  $('title').textContent = title;
+  $('title').textContent = near && l.kind === 'ask' ? ep.resident + '의 부탁' : near && l.kind === 'thanks' ? ep.resident + '에게 보여 줘요' : title;
   $('hint').textContent = near ? '도착했어요.' : hint;
-  $('actions').replaceChildren(button(near ? act : PLACES[l.stop] + ' 쪽으로 걷기', go, true));
+  const walkButton = button(near ? act : PLACES[l.stop] + ' 쪽으로 걷기', go, true);
+  $('actions').replaceChildren(walkButton);
+  updateWalkButton(l, walkButton);
   pin.textContent = PLACES[l.stop];
   pin.classList.toggle('ready', near);
   pin.hidden = false;
@@ -442,9 +444,17 @@ export function start(ep) {
  });
 
  let lastPin = 0;
+ function updateWalkButton(step, btn = $('actions').firstElementChild) {
+  if (!btn || !step.stop || step.kind === 'done' || scene.near(step.stop)) return;
+  const walking = scene.walkingTo === step.stop;
+  if (btn.disabled === walking) return;
+  btn.disabled = walking;
+  btn.textContent = PLACES[step.stop] + (walking ? ' · 가는 중…' : ' 쪽으로 걷기');
+ }
  function track(now) {
   if (!dialog.open && !pin.hidden && now - lastPin >= 33) {
    lastPin = now;
+   updateWalkButton(leg());
    const step = leg(), p = scene.project(step.stop);
    if (p) {
     if (ep.exhibitKind !== 'rack' && step.kind === 'show' && show.visible) p.x -= 48;
@@ -455,7 +465,8 @@ export function start(ep) {
     pin.classList.toggle('offscreen', spot.shifted);
    }
   }
-  requestAnimationFrame(track);
+  if(dialog.open){dialog.addEventListener("close",()=>requestAnimationFrame(track),{once:true});return;}
+ requestAnimationFrame(track);
  }
 
  $('saved').textContent = state.leg || Object.keys(state.work).length ? '하던 일을 이어가요' : '자동 저장';

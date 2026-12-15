@@ -5,7 +5,7 @@ import * as THREE from '../../../dokdo-post-game/lib/three.module.min.js';
 import { createObservatoryDisplay, validObservatoryReward } from './observatory-display.mjs';
 import { createObservatoryStaging } from './observatory-staging.mjs';
 import {lightHarborEvening} from '../../harbor-evening.mjs';
-import {createHarborExhibit} from '../../harbor-exhibit.mjs';
+import {createHarborExhibit, walkToHarborStop} from '../../harbor-exhibit.mjs';
 
 const { Group, Vector3 } = THREE;
 
@@ -77,6 +77,7 @@ try {
   const frame = document.getElementById('bench');
   const open = document.getElementById('openBench');
   const guide = document.getElementById('guideResident');
+  guide.textContent='포리에게 걷기';
   const next = document.getElementById('nextStep');
 
   const missionId = 'bandi-r4-pori-observatory';
@@ -294,7 +295,7 @@ try {
         Math.hypot(ground.x - observatoryPos.x, ground.z - observatoryPos.z) < 1.9;
       if (nearPoriOrSite) {
         inOpeningCut = false;
-        scene.travel(resident);
+        walkToHarborStop(scene, guide, resident);
       }
     },
     { passive: true }
@@ -410,7 +411,7 @@ try {
 
   guide.addEventListener('click', () => {
     inOpeningCut = false;
-    scene.travel(resident);
+    walkToHarborStop(scene, guide, resident);
   });
 
   open.addEventListener('click', () => {
@@ -419,7 +420,8 @@ try {
     benchOpenedOnce = true;
     inOpeningCut = false;
     scene.stop();
-    frame.src = '../../claude/pori_starlight_observatory-village.html';
+    frame.src = '../../claude/pori_starlight_observatory-village.html' +
+      (topic === 'solid' || topic === 'volume' ? '?topic=' + topic : '');
     dialog.showModal();
     updateResident();
   });

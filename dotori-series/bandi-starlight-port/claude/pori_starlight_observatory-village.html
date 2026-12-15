@@ -174,9 +174,10 @@ const miniNum=v=>`<div class="mini">${v.map(x=>`<i class="${x?'f':''}">${x||''}<
 const vbox=(t,inner,cap)=>`<div class="vbox"><span>${t}</span>${inner}<div class="cap">${cap}</div></div>`;
 
 function bIntro(){return `<div class="request-lead">
-  <div class="talk"><span class="who">포리</span>함께 별을 볼 수 있게, 블록을 끌어 전망대를 쌓아 줄래?</div>
-  <div class="row"><button class="btn primary" data-act="accept">전망대 작업대 열기</button></div>
+  <div class="talk"><span class="who">포리</span>${topic==='volume'?'블록으로 받침을 채우고 부피를 구해 줄래?':topic==='solid'?'위, 앞, 옆에서 본 모양에 맞게 전망대 탑을 쌓아 줄래?':'함께 별을 볼 수 있게, 블록을 끌어 전망대를 쌓아 줄래?'}</div>
+  <div class="row"><button class="btn primary" data-act="accept">${topic==='volume'?'받침 상자 채우기':topic==='solid'?'전망대 탑 쌓기':'전망대 작업대 열기'}</button></div>
 </div>`}
+const topic = new URLSearchParams(location.search).get('topic');
 function bMenu(){const any=S.viewsDone||S.volDone;
  return `<div class="talk"><span class="who">포리</span>${S.viewsDone&&S.volDone?'탑도 받침도 다 됐어! 마을에 세워 볼까?':'첫눈이 그치기 전에 해 보자. 무엇부터 할래?'}</div>
 <div class="cards">
@@ -300,7 +301,7 @@ function checkVol(){const n=parseInt(S.volAns,10);
 function act(a,arg){
  if(a!=='reset')resetArmed=false;
  switch(a){
-  case'accept':S.accepted=true;S.stage='menu';say('','');break;
+  case'accept':S.accepted=true;S.stage=topic==='volume'?'volume':topic==='solid'?'views':'menu';say('','');break;
   case'go':S.stage=arg;say('','');badL=[];break;
   case'mode':S.mode=arg;break;
   case'cell':{const i=+arg;if(S.mode==='add')addCube(i);else if(S.heights[i]>0){S.heights[i]--;towerEdited()}break}

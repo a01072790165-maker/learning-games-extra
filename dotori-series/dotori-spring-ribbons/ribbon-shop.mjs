@@ -1,6 +1,6 @@
 import * as T from '../dokdo-post-game/lib/three.module.min.js';
 import { toWorld } from '../dokdo-post-game/village/grid.mjs';
-import { BOUQUETS, svgBouquet } from './ribbon-art.mjs';
+import { BOUQUETS, svgBouquet, loadBouquetTexture } from './ribbon-art.mjs';
 
 function makeSignTexture(text, subtext = '') {
   const c = document.createElement('canvas');
@@ -109,8 +109,7 @@ function makeRibbonRulerTexture() {
 }
 
 function makeBouquetSprite(loader, id, state, scaleH = 0.92) {
-  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgBouquet(id, state, 'shop-' + id + '-' + state));
-  const map = loader.load(url);
+  const map = loadBouquetTexture(loader, svgBouquet(id, state, 'shop-' + id + '-' + state), T.Texture);
   map.colorSpace = T.SRGBColorSpace;
   const sp = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, alphaTest: 0.04 }));
   sp.center.set(0.5, 0.08);
@@ -207,13 +206,13 @@ export function decorateRibbonVillage(scene) {
 
   for (const x of [-0.90, 0.90]) {
     for (const z of [-0.30, 0.30]) {
-      addBox(stall, '#a88256', x, 1.32, z, 0.075, 1.32, 0.075);
+      addBox(stall, '#a88256', x, 1.44, z, 0.075, 1.56, 0.075);
     }
   }
   const stripeColors = ['#e87266', '#fff6e4', '#7db875', '#fff6e4', '#f2b84b', '#fff6e4', '#e87266'];
   for (let i = 0; i < stripeColors.length; i++) {
     const sx = -0.84 + i * 0.28;
-    const roof = addBox(stall, stripeColors[i], sx, 2.02, 0.04, 0.285, 0.075, 1.06);
+    const roof = addBox(stall, stripeColors[i], sx, 2.26, 0.04, 0.285, 0.075, 1.06);
     roof.rotation.x = 0.14;
     const valance = new T.Mesh(
       new T.CylinderGeometry(0.14, 0.14, 0.04, 14, 1, false, 0, Math.PI),
@@ -221,7 +220,7 @@ export function decorateRibbonVillage(scene) {
     );
     valance.rotation.x = Math.PI / 2;
     valance.rotation.z = Math.PI;
-    valance.position.set(sx, 1.93, 0.56);
+    valance.position.set(sx, 2.17, 0.56);
     stall.add(valance);
   }
 
@@ -237,7 +236,7 @@ export function decorateRibbonVillage(scene) {
       alphaTest: 0.08,
     })
   );
-  signMesh.position.set(0, 2.38, 0.32);
+  signMesh.position.set(0, 2.62, 0.32);
   stall.add(signMesh);
 
   // Spools & Bouquets on the main counter
@@ -249,16 +248,16 @@ export function decorateRibbonVillage(scene) {
   for (const [side, col1, col2] of [[-1, '#e87266', '#f2b84b'], [1, '#7db875', '#efb5c5']]) {
     for (const [dz, col, len] of [[-0.06, col1, 0.54], [0.08, col2, 0.44]]) {
       const tail = new T.Mesh(new T.PlaneGeometry(0.09, len), new T.MeshStandardMaterial({ color: col, side: T.DoubleSide, roughness: 0.75 }));
-      tail.position.set(side * 0.94, 1.66 - len / 2, 0.30 + dz);
+      tail.position.set(side * 0.94, 1.90 - len / 2, 0.30 + dz);
       stall.add(tail);
       ribbons.push({ mesh: tail, phase: side + dz * 8 });
     }
   }
 
   const bTulip = makeBouquetSprite(loader, 'tulip', 'tied', 1.08);
-  bTulip.position.set(0.02, 0.76, 0.16);
+  bTulip.position.set(0.02, 0.76, 0.285);
   const bSakura = makeBouquetSprite(loader, 'sakura', 'tied', 1.04);
-  bSakura.position.set(0.58, 0.76, 0.06);
+  bSakura.position.set(0.58, 0.76, 0.285);
   stall.add(bTulip, bSakura);
 
   const bucketGeo = new T.CylinderGeometry(0.23, 0.18, 0.40, 16);

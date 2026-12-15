@@ -82,8 +82,10 @@ export function start(ep){
    if(ep.exhibitKind==='shade'){state.at='H';save();}
   }
   scene.walk(l.stop);
-  $('eyebrow').textContent=eyebrow;$('title').textContent=title;$('hint').textContent=near?'도착했어요.':hint;
-  $('actions').replaceChildren(button(near?act:PLACES[l.stop]+' 쪽으로 걷기',go,true));
+  $('eyebrow').textContent=eyebrow;$('title').textContent = near && l.kind === 'ask' ? ep.resident + '의 부탁' : near && l.kind === 'thanks' ? ep.resident + '에게 보여 줘요' : title;$('hint').textContent=near?'도착했어요.':hint;
+  const walkButton = button(near ? act : PLACES[l.stop] + ' 쪽으로 걷기', go, true);
+  $('actions').replaceChildren(walkButton);
+  updateWalkButton(l, walkButton);
   pin.textContent=PLACES[l.stop];pin.classList.toggle('ready',near);pin.hidden=false;
  }
  function go(){
@@ -160,7 +162,9 @@ export function start(ep){
    goTo(i){state.step=i;save();renderStep();},
    done(text){finished=true;message.textContent='✓ '+text;message.classList.add('good');if(!saved.done){saved.done=true;save();chime();}nextButton.disabled=false;$('live').textContent=text;}});
  }
+ let rewardArt;
  function renderShow(){
+  if(ep.rewardImage&&!rewardArt){rewardArt=new Image();rewardArt.src=ep.rewardImage;}
   heading('강가 전시장',ep.showTitle);
   panel.append(resultImage());
   line(ep.helper.portrait,ep.helper.name,'“'+ep.helper.line+'”');
@@ -181,9 +185,16 @@ export function start(ep){
   for(const [who,text] of [[ep.resident,ep.reply],['초록이',ep.chorokiReply]]){
    const row=make('p');row.append(make('strong','',who),document.createTextNode(text));speech.append(row);
   }
-  const reward=ep.rewardImage&&make('img','reward-art');
-  if(reward){reward.src=ep.rewardImage;reward.alt=ep.rewardAlt||'';reward.onerror=()=>reward.remove();panel.append(reward);}
-  panel.append(stage,speech,button('마치기',()=>{next();chime();renderDone();},true));
+  const pair=make('div','gift-pair');
+  pair.append(stage);
+  if(ep.rewardImage){
+   const reward=rewardArt||new Image();
+   reward.className='reward-art';reward.alt=ep.rewardAlt||'';
+   const reveal=()=>{if(reward.naturalWidth && pair.contains(stage))pair.prepend(reward);};
+   if(!reward.src)reward.src=ep.rewardImage;
+   if(reward.complete)reveal();else reward.addEventListener('load',reveal,{once:true});
+  }
+  panel.append(pair,speech,button('마치기',()=>{next();chime();renderDone();},true));
  }
  function renderDone(){
   heading(ep.unit,ep.doneTitle);
@@ -220,9 +231,17 @@ export function start(ep){
  function leave(stop){walkAfterClose=stop;dialog.close();}
  dialog.addEventListener('close',()=>{scene.pause(false);renderWorld();if(walkAfterClose)scene.travel(walkAfterClose);walkAfterClose=null;});
  let lastPin=0;
- function track(now){
+ function updateWalkButton(step, btn = $('actions').firstElementChild) {
+  if (!btn || !step.stop || step.kind === 'done' || scene.near(step.stop)) return;
+  const walking = scene.walkingTo === step.stop;
+  if (btn.disabled === walking) return;
+  btn.disabled = walking;
+  btn.textContent = PLACES[step.stop] + (walking ? ' · 가는 중…' : ' 쪽으로 걷기');
+ }
+ function track(now) {
   if(!dialog.open&&!pin.hidden&&now-lastPin>=33){
-   lastPin=now;const step=leg(),p=scene.project(step.stop);
+   lastPin = now;
+   updateWalkButton(leg());const step=leg(),p=scene.project(step.stop);
    if(p){
     // Leave the glass artwork clear when the riverside exhibit is open.
     if(ep.exhibitKind!=='rack'&&step.kind==='show'&&show.visible)p.x-=42;
@@ -231,7 +250,8 @@ export function start(ep){
     pin.style.left=Math.round(spot.x)+'px';pin.style.top=Math.round(spot.y)+'px';pin.classList.toggle('offscreen',spot.shifted);
    }
   }
-  requestAnimationFrame(track);
+  if(dialog.open){dialog.addEventListener("close",()=>requestAnimationFrame(track),{once:true});return;}
+ requestAnimationFrame(track);
  }
  $('saved').textContent=state.leg||Object.keys(state.work).length?'하던 일을 이어가요':'자동 저장';
  paintResult();

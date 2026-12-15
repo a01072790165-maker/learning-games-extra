@@ -253,3 +253,18 @@ button.fix,.answer.fix,.eq.fix{background:#fde4df!important;border-color:#d9483b
 /* This report is taller than the other three, so the picture shrinks first on short screens. */
 @media(max-height:800px){.reward-art{height:64px}}
 .request-scene{display:block;width:100%;height:clamp(96px,18dvh,150px);object-fit:cover;object-position:center 35%;border-radius:12px;margin:0 0 8px;border:1px solid #c6aa77}
+
+/* Dotori mission miniatures */
+.shelf-story-row.upper{bottom:47%;left:11.5%;height:31%;justify-content:flex-start}
+.shelf-story-row.upper img:first-child{object-position:center bottom;width:25%;filter:drop-shadow(0 2px 2px #562c1845)}
+
+.shelf-story.story-frames>div,.shelf-story.story-frames>div:last-child{background:linear-gradient(#fff7e129,#ffefcb21),url("assets/fine-wall.webp") center/cover}
+.shelf-story-caption{right:auto;left:35%;top:32%;font-weight:800;padding:2px 6px;background:#fff9e6e6;border-radius:6px;color:#324a32}
+
+
+.shelf-story-row.upper::after{content:'';pointer-events:none;position:absolute;left:26%;top:52%;border:5px solid transparent;border-right-color:#785b32}
+
+.shelf-story-resident{width:47%;bottom:12%;left:-1%;filter:drop-shadow(0 3px 2px #4b2b1838)}
+.shelf-story-crate{right:4%;bottom:12%;height:39%;width:56%}
+.shelf-story-crate img{margin-inline:0;width:16.6%;height:77%;object-position:center 68%;filter:drop-shadow(0 2px 2px #51240c55)}
+.shelf-story-crate::after{inset:55% 0 5%;border:1px solid #955121;background:linear-gradient(180deg,#ffdc96 0%,#d39858 9%,#ba713c 47%,#78431e 48% 52%,#ebb677 55%,#b76932 96%);box-shadow:inset 0 2px 4px #fff2af80,0 4px 5px #71391b40}

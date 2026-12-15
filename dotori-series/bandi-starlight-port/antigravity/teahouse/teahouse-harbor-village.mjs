@@ -5,7 +5,7 @@ import * as THREE from '../../../dokdo-post-game/lib/three.module.min.js';
 import {createTeaReward, createTeaWaitingTable} from './teahouse-harbor-reward.mjs';
 import {createTeahouseLandscaping} from './teahouse-harbor-landscaping.mjs';
 import {lightHarborEvening} from '../../harbor-evening.mjs';
-import {createHarborExhibit} from '../../harbor-exhibit.mjs';
+import {createHarborExhibit, walkToHarborStop} from '../../harbor-exhibit.mjs';
 
 const {Group} = THREE;
 const noPick = () => {};
@@ -76,6 +76,7 @@ try {
   const next = document.getElementById('nextStep');
   const thanks = document.getElementById('teaThanks');
   const guide = document.getElementById('guideResident');
+  guide.textContent='찻집으로 걷기';
 
   const key = 'bandi:starlight:r4:dongdong-teahouse:village:v1';
   const benchSampleKey = 'bandi_starlight_r4_dongdong_teahouse_sample_v1';
@@ -366,7 +367,7 @@ try {
   guide.addEventListener('click', () => {
     inOpeningOverview = false;
     guideWalking = true;
-    scene.travel(resident);
+    walkToHarborStop(scene, guide, resident);
   });
   open.addEventListener('click', () => {
     if (!scene.near(resident) || dialog.open) return;

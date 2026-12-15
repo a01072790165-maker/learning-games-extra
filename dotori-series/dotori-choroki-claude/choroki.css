@@ -134,3 +134,19 @@ body.sailing #movement,body.postal-entering #movement,body.postal-entering #task
 /* Codex celebration picture on the thanks screen. */
 .reward-art{display:block;width:100%;height:clamp(96px,22dvh,190px);object-fit:cover;object-position:center 40%;border-radius:12px;margin:0 0 8px}
 @media(max-height:800px){.reward-art{height:96px}}
+
+/* Full postcard and the child's own artwork stay together. */
+#task #actions button{-webkit-tap-highlight-color:transparent}
+#task #actions button:active:not(:disabled){filter:brightness(.92)}
+.gift-pair:has(.reward-art){display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:18px;background:linear-gradient(122deg,#f4e6c8,#edf4df)}
+.gift-pair .reward-art{display:block;object-fit:contain;width:100%;height:auto;max-height:min(38dvh,286px);margin:0;border-radius:12px}
+.gift-pair .reward-art+.gift-scene{background:none;gap:7px;grid-template-columns:1fr 1fr;justify-items:center;padding:0}
+.gift-pair .reward-art+.gift-scene .gift-work{grid-column:1/-1;grid-row:1;width:auto;max-width:100%;max-height:min(22dvh,168px)}
+.gift-pair .reward-art+.gift-scene .gift-actor{height:clamp(50px,9dvh,78px);width:auto}
+@media(max-width:570px),(orientation:portrait) and (min-height:900px){
+ .gift-pair:has(.reward-art){grid-template-columns:1fr;gap:6px}
+ .gift-pair .reward-art{width:auto;max-width:100%;max-height:29dvh;justify-self:center}
+ .gift-pair .reward-art+.gift-scene{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr);align-items:center}
+ .gift-pair .reward-art+.gift-scene .gift-work{grid-column:2;max-height:18dvh}
+ .gift-pair .reward-art+.gift-scene .gift-actor{width:100%;max-height:14dvh;height:auto}
+}

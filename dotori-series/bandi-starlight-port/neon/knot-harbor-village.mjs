@@ -4,7 +4,7 @@ import {GLTFLoader} from '../../dokdo-post-game/village/vendor/three-r162/GLTFLo
 import * as THREE from '../../dokdo-post-game/lib/three.module.min.js';
 import {createKnotWelcome,createToriKnotHarborDisplay} from './tori-knot-harbor-display.mjs';
 import {lightHarborEvening} from '../harbor-evening.mjs';
-import {createHarborExhibit} from '../harbor-exhibit.mjs';
+import {createHarborExhibit, walkToHarborStop} from '../harbor-exhibit.mjs';
 const {AnimationMixer,Group} = THREE;
 
 const status=document.querySelector('output');
@@ -38,6 +38,7 @@ try {
   const open=document.getElementById('openBench');
   const next=document.getElementById('nextStep');
   const guide=document.getElementById('guideResident');
+  guide.textContent='토리에게 걷기';
 
   const key='bandi:starlight:r4:tori-knot:village:v1';
   const rewardKey='bandi-r4-tori-winter-knot-house:lanterns-v1';
@@ -107,7 +108,7 @@ try {
     if(walk)scene.walk(destination);
     updateResident();
   }
-  guide.addEventListener('click',()=>scene.travel(destination));
+  guide.addEventListener('click',()=>walkToHarborStop(scene, guide, destination));
   function closeWorkbench(){
     if (!dialog.open) return;
     dialog.close();

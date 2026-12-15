@@ -13,7 +13,7 @@ function paintArchitecture(kind,ctx,map){
  if(!quadrant||typeof Image==='undefined')return;
  architectureArt??=new Promise(resolve=>{
   const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>resolve(null);
-  image.src=new URL('./assets/architecture-study-20261102.png',import.meta.url).href;
+  image.src=new URL('./assets/architecture-study-20261102-exact.webp',import.meta.url).href;
  });
  architectureArt.then(image=>{
   if(!image)return;

@@ -83,7 +83,7 @@ function renderWorld(){
 function go(){
  const l=leg(),stop=visiting?GAME.yard.stop:l.stop;
  if(l.kind==='done'&&!visiting){visiting=true;renderWorld();return;}
- if(!scene.near(stop)){scene.travel(stop);return;}
+ if(!scene.near(stop)){walkWithFeedback(scene,stop);return;}
  if(visiting){yard.reveal();focusYard();chime();$('hint').textContent=GAME.text.revisit;clearTimeout(go.back);go.back=setTimeout(followAfterYard,3200);return;}
  state.at=stop;save();open();
 }
@@ -119,7 +119,7 @@ function renderAsk(){
  start.append(make('span','story-frame-label','한 상자에 모인 모종'));
  result.append(make('span','story-frame-label','햇살이 드는 선반'));
  panel.append(illustration,make('p','shelf-request','“'+GAME.ask+'”'));
- panel.append(button('부탁 받기',()=>{next();leave(GAME.yard.stop);},true));
+ panel.append(button('모종 선반으로 가기',()=>{next();leave(GAME.yard.stop);},true));
 }
 function renderStep(){
  const s=STEPS[state.step],last=state.step===STEPS.length-1;
@@ -210,7 +210,7 @@ addEventListener('keydown',event=>{if(event.key==='Escape'&&!dialog.open)care.cl
 pin.onclick=go;$('follow').onclick=()=>scene.follow();$('close').onclick=()=>dialog.close();$('menu').onclick=openBook;
 let walkAfterClose=null;
 function leave(stop){walkAfterClose=stop;dialog.close();}
-dialog.addEventListener('close',()=>{scene.pause(false);if(!revealing)renderWorld();if(walkAfterClose)scene.travel(walkAfterClose);walkAfterClose=null;});
+dialog.addEventListener('close',()=>{scene.pause(false);if(!revealing)renderWorld();if(walkAfterClose)walkWithFeedback(scene,walkAfterClose);walkAfterClose=null;});
 let lastPin=0;
 function track(now){
  if(care.active){
@@ -226,6 +226,7 @@ function track(now){
    pin.style.left=Math.round(spot.x)+'px';pin.style.top=Math.round(spot.y)+'px';pin.classList.toggle('offscreen',spot.shifted);
   }
  }
+ if(dialog.open){dialog.addEventListener("close",()=>requestAnimationFrame(track),{once:true});return;}
  requestAnimationFrame(track);
 }
 visiting=leg().kind==='done';
@@ -234,3 +235,19 @@ $('saved').textContent=state.leg||state.work.length?'하던 일을 이어가요'
 scene.setIsland('main',state.at);renderWorld();requestAnimationFrame(track);
 // Test hook for automated checks only (?qa): place the player without walking and read the state.
 if(new URLSearchParams(location.search).has('qa'))window.springQA={scene,careResident:resident.g??resident,state:()=>state,steps:STEPS.length,focus:focusYard,teleport(stop){scene.setIsland('main',stop);renderWorld();}};
+
+function walkWithFeedback(worldScene,place){
+ if (!worldScene.travel(place)) return;
+ const button=document.querySelector('#actions button');
+ if (!button || !button.textContent.endsWith('걷기')) return;
+ const label=button.textContent;
+ button.disabled=true;
+ button.textContent=label.replace(' 쪽으로 걷기',' · 가는 중…');
+ function checkWalk(){
+  if (!button.isConnected) return;
+  if (worldScene.moving && !worldScene.near(place)) return requestAnimationFrame(checkWalk);
+  button.disabled=false;
+  button.textContent=label;
+ }
+ requestAnimationFrame(checkWalk);
+}

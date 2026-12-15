@@ -262,7 +262,21 @@ function shareBoard(ui,cfg){
    fxTimer=setTimeout(()=>{lastMove=null;fxG.replaceChildren();svg.querySelectorAll('.just-fed,.count-pop,.just-placed').forEach(e=>e.classList.remove('just-fed','count-pop','just-placed'));},420);
   }
   for(const [k,b] of tabs){b.setAttribute('aria-pressed',sel===k);b.disabled=!st.pile[k];}
-  if(!cfg.fixed)ui.keep({board:structuredClone(st),boardSelection:sel,boardCorrection:correcting});
+  if(!cfg.fixed)ui.keep({board:structuredClone(st),boardSelection:sel,boardCorrection:correcting});;if(giveEach){giveEach.hidden=st.bins.some(b=>!b.length);giveEach.disabled=locked||st.pile.o<st.bins.length;}
+ }
+ 
+ var giveEach;
+ if(cfg.picnic){
+  giveEach=button('모두에게 1개씩 더 주기',()=>{
+   const board=st;
+   if(locked||board.pile.o<board.bins.length||board.bins.some(b=>b.length===0))return;
+   clearFx();
+   for(const basket of board.bins){board.pile.o--;basket.push('o');}
+   ui.say('네 바구니에 1개씩 더 담았어요.');
+   paint();
+  });
+  giveEach.classList.add('give-each');
+  ui.controls.append(giveEach);
  }
  ui.stage.append(svg);
  if(!cfg.fixed){
