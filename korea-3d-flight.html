@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="origin-when-cross-origin" />
-  <title>한반도 3D 항공 탐사대 v45 · 한반도 탐사 지도</title>
-  <meta name="application-version" content="45">
+  <title>한반도 3D 항공 탐사대 v46 · 한반도 탐사 지도</title>
+  <meta name="application-version" content="46">
   <script>
 (()=>{var qv=Object.create;var Hi=Object.defineProperty;var $v=Object.getOwnPropertyDescriptor;var Lv=Object.getOwnPropertyNames;var Mv=Object.getPrototypeOf,Nv=Object.prototype.hasOwnProperty;var df=r=>Hi(r,"__esModule",{value:!0});var hf=r=>{if(typeof require!="undefined")return require(r);throw new Error('Dynamic require of "'+r+'" is not supported')};var P=(r,e)=>()=>(r&&(e=r(r=0)),e);var x=(r,e)=>()=>(e||r((e={exports:{}}).exports,e),e.exports),Ge=(r,e)=>{df(r);for(var t in e)Hi(r,t,{get:e[t],enumerable:!0})},Bv=(r,e,t)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of Lv(e))!Nv.call(r,i)&&i!=="default"&&Hi(r,i,{get:()=>e[i],enumerable:!(t=$v(e,i))||t.enumerable});return r},pe=r=>Bv(df(Hi(r!=null?qv(Mv(r)):{},"default",r&&r.__esModule&&"default"in r?{get:()=>r.default,enumerable:!0}:{value:r,enumerable:!0})),r);var m,u=P(()=>{m={platform:"",env:{},versions:{node:"14.17.6"}}});var Fv,be,ft=P(()=>{u();Fv=0,be={readFileSync:r=>self[r]||"",statSync:()=>({mtimeMs:Fv++}),promises:{readFile:r=>Promise.resolve(self[r]||"")}}});var Fs=x((oP,gf)=>{u();"use strict";var mf=class{constructor(e={}){if(!(e.maxSize&&e.maxSize>0))throw new TypeError("`maxSize` must be a number greater than 0");if(typeof e.maxAge=="number"&&e.maxAge===0)throw new TypeError("`maxAge` must be a number greater than 0");this.maxSize=e.maxSize,this.maxAge=e.maxAge||1/0,this.onEviction=e.onEviction,this.cache=new Map,this.oldCache=new Map,this._size=0}_emitEvictions(e){if(typeof this.onEviction=="function")for(let[t,i]of e)this.onEviction(t,i.value)}_deleteIfExpired(e,t){return typeof t.expiry=="number"&&t.expiry<=Date.now()?(typeof this.onEviction=="function"&&this.onEviction(e,t.value),this.delete(e)):!1}_getOrDeleteIfExpired(e,t){if(this._deleteIfExpired(e,t)===!1)return t.value}_getItemValue(e,t){return t.expiry?this._getOrDeleteIfExpired(e,t):t.value}_peek(e,t){let i=t.get(e);return this._getItemValue(e,i)}_set(e,t){this.cache.set(e,t),this._size++,this._size>=this.maxSize&&(this._size=0,this._emitEvictions(this.oldCache),this.oldCache=this.cache,this.cache=new Map)}_moveToRecent(e,t){this.oldCache.delete(e),this._set(e,t)}*_entriesAscending(){for(let e of this.oldCache){let[t,i]=e;this.cache.has(t)||this._deleteIfExpired(t,i)===!1&&(yield e)}for(let e of this.cache){let[t,i]=e;this._deleteIfExpired(t,i)===!1&&(yield e)}}get(e){if(this.cache.has(e)){let t=this.cache.get(e);return this._getItemValue(e,t)}if(this.oldCache.has(e)){let t=this.oldCache.get(e);if(this._deleteIfExpired(e,t)===!1)return this._moveToRecent(e,t),t.value}}set(e,t,{maxAge:i=this.maxAge===1/0?void 0:Date.now()+this.maxAge}={}){this.cache.has(e)?this.cache.set(e,{value:t,maxAge:i}):this._set(e,{value:t,expiry:i})}has(e){return this.cache.has(e)?!this._deleteIfExpired(e,this.cache.get(e)):this.oldCache.has(e)?!this._deleteIfExpired(e,this.oldCache.get(e)):!1}peek(e){if(this.cache.has(e))return this._peek(e,this.cache);if(this.oldCache.has(e))return this._peek(e,this.oldCache)}delete(e){let t=this.cache.delete(e);return t&&this._size--,this.oldCache.delete(e)||t}clear(){this.cache.clear(),this.oldCache.clear(),this._size=0}resize(e){if(!(e&&e>0))throw new TypeError("`maxSize` must be a number greater than 0");let t=[...this._entriesAscending()],i=t.length-e;i<0?(this.cache=new Map(t),this.oldCache=new Map,this._size=t.length):(i>0&&this._emitEvictions(t.slice(0,i)),this.oldCache=new Map(t.slice(i)),this.cache=new Map,this._size=0),this.maxSize=e}*keys(){for(let[e]of this)yield e}*values(){for(let[,e]of this)yield e}*[Symbol.iterator](){for(let e of this.cache){let[t,i]=e;this._deleteIfExpired(t,i)===!1&&(yield[t,i.value])}for(let e of this.oldCache){let[t,i]=e;this.cache.has(t)||this._deleteIfExpired(t,i)===!1&&(yield[t,i.value])}}*entriesDescending(){let e=[...this.cache];for(let t=e.length-1;t>=0;--t){let i=e[t],[n,s]=i;this._deleteIfExpired(n,s)===!1&&(yield[n,s.value])}e=[...this.oldCache];for(let t=e.length-1;t>=0;--t){let i=e[t],[n,s]=i;this.cache.has(n)||this._deleteIfExpired(n,s)===!1&&(yield[n,s.value])}}*entriesAscending(){for(let[e,t]of this._entriesAscending())yield[e,t.value]}get size(){if(!this._size)return this.oldCache.size;let e=0;for(let t of this.oldCache.keys())this.cache.has(t)||e++;return Math.min(this._size+e,this.maxSize)}};gf.exports=mf});var yf,bf=P(()=>{u();yf=r=>r&&r._hash});function Wi(r){return yf(r,{ignoreUnknown:!0})}var wf=P(()=>{u();bf()});function xt(r){if(r=`${r}`,r==="0")return"0";if(/^[+-]?(\d+|\d*\.\d+)(e[+-]?\d+)?(%|\w+)?$/.test(r))return r.replace(/^[+-]?/,t=>t==="-"?"":"-");let e=["var","calc","min","max","clamp"];for(let t of e)if(r.includes(`${t}(`))return`calc(${r} * -1)`}var Gi=P(()=>{u()});var vf,xf=P(()=>{u();vf=["preflight","container","accessibility","pointerEvents","visibility","position","inset","isolation","zIndex","order","gridColumn","gridColumnStart","gridColumnEnd","gridRow","gridRowStart","gridRowEnd","float","clear","margin","boxSizing","lineClamp","display","aspectRatio","size","height","maxHeight","minHeight","width","minWidth","maxWidth","flex","flexShrink","flexGrow","flexBasis","tableLayout","captionSide","borderCollapse","borderSpacing","transformOrigin","translate","rotate","skew","scale","transform","animation","cursor","touchAction","userSelect","resize","scrollSnapType","scrollSnapAlign","scrollSnapStop","scrollMargin","scrollPadding","listStylePosition","listStyleType","listStyleImage","appearance","columns","breakBefore","breakInside","breakAfter","gridAutoColumns","gridAutoFlow","gridAutoRows","gridTemplateColumns","gridTemplateRows","flexDirection","flexWrap","placeContent","placeItems","alignContent","alignItems","justifyContent","justifyItems","gap","space","divideWidth","divideStyle","divideColor","divideOpacity","placeSelf","alignSelf","justifySelf","overflow","overscrollBehavior","scrollBehavior","textOverflow","hyphens","whitespace","textWrap","wordBreak","borderRadius","borderWidth","borderStyle","borderColor","borderOpacity","backgroundColor","backgroundOpacity","backgroundImage","gradientColorStops","boxDecorationBreak","backgroundSize","backgroundAttachment","backgroundClip","backgroundPosition","backgroundRepeat","backgroundOrigin","fill","stroke","strokeWidth","objectFit","objectPosition","padding","textAlign","textIndent","verticalAlign","fontFamily","fontSize","fontWeight","textTransform","fontStyle","fontVariantNumeric","lineHeight","letterSpacing","textColor","textOpacity","textDecoration","textDecorationColor","textDecorationStyle","textDecorationThickness","textUnderlineOffset","fontSmoothing","placeholderColor","placeholderOpacity","caretColor","accentColor","opacity","backgroundBlendMode","mixBlendMode","boxShadow","boxShadowColor","outlineStyle","outlineWidth","outlineOffset","outlineColor","ringWidth","ringColor","ringOpacity","ringOffsetWidth","ringOffsetColor","blur","brightness","contrast","dropShadow","grayscale","hueRotate","invert","saturate","sepia","filter","backdropBlur","backdropBrightness","backdropContrast","backdropGrayscale","backdropHueRotate","backdropInvert","backdropOpacity","backdropSaturate","backdropSepia","backdropFilter","transitionProperty","transitionDelay","transitionDuration","transitionTimingFunction","willChange","contain","content","forcedColorAdjust"]});function kf(r,e){return r===void 0?e:Array.isArray(r)?r:[...new Set(e.filter(i=>r!==!1&&r[i]!==!1).concat(Object.keys(r).filter(i=>r[i]!==!1)))]}var Sf=P(()=>{u()});var Af={};Ge(Af,{default:()=>Qe});var Qe,Qi=P(()=>{u();Qe=new Proxy({},{get:()=>String})});function js(r,e,t){typeof m!="undefined"&&m.env.JEST_WORKER_ID||t&&Cf.has(t)||(t&&Cf.add(t),console.warn(""),e.forEach(i=>console.warn(r,"-",i)))}function zs(r){return Qe.dim(r)}var Cf,G,Be=P(()=>{u();Qi();Cf=new Set;G={info(r,e){js(Qe.bold(Qe.cyan("info")),...Array.isArray(r)?[r]:[e,r])},warn(r,e){["content-problems"].includes(r)||js(Qe.bold(Qe.yellow("warn")),...Array.isArray(r)?[r]:[e,r])},risk(r,e){js(Qe.bold(Qe.magenta("risk")),...Array.isArray(r)?[r]:[e,r])}}});var _f={};Ge(_f,{default:()=>Us});function qr({version:r,from:e,to:t}){G.warn(`${e}-color-renamed`,[`As of Tailwind CSS ${r}, \`${e}\` has been renamed to \`${t}\`.`,"Update your configuration file to silence this warning."])}var Us,Vs=P(()=>{u();Be();Us={inherit:"inherit",current:"currentColor",transparent:"transparent",black:"#000",white:"#fff",slate:{50:"#f8fafc",100:"#f1f5f9",200:"#e2e8f0",300:"#cbd5e1",400:"#94a3b8",500:"#64748b",600:"#475569",700:"#334155",800:"#1e293b",900:"#0f172a",950:"#020617"},gray:{50:"#f9fafb",100:"#f3f4f6",200:"#e5e7eb",300:"#d1d5db",400:"#9ca3af",500:"#6b7280",600:"#4b5563",700:"#374151",800:"#1f2937",900:"#111827",950:"#030712"},zinc:{50:"#fafafa",100:"#f4f4f5",200:"#e4e4e7",300:"#d4d4d8",400:"#a1a1aa",500:"#71717a",600:"#52525b",700:"#3f3f46",800:"#27272a",900:"#18181b",950:"#09090b"},neutral:{50:"#fafafa",100:"#f5f5f5",200:"#e5e5e5",300:"#d4d4d4",400:"#a3a3a3",500:"#737373",600:"#525252",700:"#404040",800:"#262626",900:"#171717",950:"#0a0a0a"},stone:{50:"#fafaf9",100:"#f5f5f4",200:"#e7e5e4",300:"#d6d3d1",400:"#a8a29e",500:"#78716c",600:"#57534e",700:"#44403c",800:"#292524",900:"#1c1917",950:"#0c0a09"},red:{50:"#fef2f2",100:"#fee2e2",200:"#fecaca",300:"#fca5a5",400:"#f87171",500:"#ef4444",600:"#dc2626",700:"#b91c1c",800:"#991b1b",900:"#7f1d1d",950:"#450a0a"},orange:{50:"#fff7ed",100:"#ffedd5",200:"#fed7aa",300:"#fdba74",400:"#fb923c",500:"#f97316",600:"#ea580c",700:"#c2410c",800:"#9a3412",900:"#7c2d12",950:"#431407"},amber:{50:"#fffbeb",100:"#fef3c7",200:"#fde68a",300:"#fcd34d",400:"#fbbf24",500:"#f59e0b",600:"#d97706",700:"#b45309",800:"#92400e",900:"#78350f",950:"#451a03"},yellow:{50:"#fefce8",100:"#fef9c3",200:"#fef08a",300:"#fde047",400:"#facc15",500:"#eab308",600:"#ca8a04",700:"#a16207",800:"#854d0e",900:"#713f12",950:"#422006"},lime:{50:"#f7fee7",100:"#ecfccb",200:"#d9f99d",300:"#bef264",400:"#a3e635",500:"#84cc16",600:"#65a30d",700:"#4d7c0f",800:"#3f6212",900:"#365314",950:"#1a2e05"},green:{50:"#f0fdf4",100:"#dcfce7",200:"#bbf7d0",300:"#86efac",400:"#4ade80",500:"#22c55e",600:"#16a34a",700:"#15803d",800:"#166534",900:"#14532d",950:"#052e16"},emerald:{50:"#ecfdf5",100:"#d1fae5",200:"#a7f3d0",300:"#6ee7b7",400:"#34d399",500:"#10b981",600:"#059669",700:"#047857",800:"#065f46",900:"#064e3b",950:"#022c22"},teal:{50:"#f0fdfa",100:"#ccfbf1",200:"#99f6e4",300:"#5eead4",400:"#2dd4bf",500:"#14b8a6",600:"#0d9488",700:"#0f766e",800:"#115e59",900:"#134e4a",950:"#042f2e"},cyan:{50:"#ecfeff",100:"#cffafe",200:"#a5f3fc",300:"#67e8f9",400:"#22d3ee",500:"#06b6d4",600:"#0891b2",700:"#0e7490",800:"#155e75",900:"#164e63",950:"#083344"},sky:{50:"#f0f9ff",100:"#e0f2fe",200:"#bae6fd",300:"#7dd3fc",400:"#38bdf8",500:"#0ea5e9",600:"#0284c7",700:"#0369a1",800:"#075985",900:"#0c4a6e",950:"#082f49"},blue:{50:"#eff6ff",100:"#dbeafe",200:"#bfdbfe",300:"#93c5fd",400:"#60a5fa",500:"#3b82f6",600:"#2563eb",700:"#1d4ed8",800:"#1e40af",900:"#1e3a8a",950:"#172554"},indigo:{50:"#eef2ff",100:"#e0e7ff",200:"#c7d2fe",300:"#a5b4fc",400:"#818cf8",500:"#6366f1",600:"#4f46e5",700:"#4338ca",800:"#3730a3",900:"#312e81",950:"#1e1b4b"},violet:{50:"#f5f3ff",100:"#ede9fe",200:"#ddd6fe",300:"#c4b5fd",400:"#a78bfa",500:"#8b5cf6",600:"#7c3aed",700:"#6d28d9",800:"#5b21b6",900:"#4c1d95",950:"#2e1065"},purple:{50:"#faf5ff",100:"#f3e8ff",200:"#e9d5ff",300:"#d8b4fe",400:"#c084fc",500:"#a855f7",600:"#9333ea",700:"#7e22ce",800:"#6b21a8",900:"#581c87",950:"#3b0764"},fuchsia:{50:"#fdf4ff",100:"#fae8ff",200:"#f5d0fe",300:"#f0abfc",400:"#e879f9",500:"#d946ef",600:"#c026d3",700:"#a21caf",800:"#86198f",900:"#701a75",950:"#4a044e"},pink:{50:"#fdf2f8",100:"#fce7f3",200:"#fbcfe8",300:"#f9a8d4",400:"#f472b6",500:"#ec4899",600:"#db2777",700:"#be185d",800:"#9d174d",900:"#831843",950:"#500724"},rose:{50:"#fff1f2",100:"#ffe4e6",200:"#fecdd3",300:"#fda4af",400:"#fb7185",500:"#f43f5e",600:"#e11d48",700:"#be123c",800:"#9f1239",900:"#881337",950:"#4c0519"},get lightBlue(){return qr({version:"v2.2",from:"lightBlue",to:"sky"}),this.sky},get warmGray(){return qr({version:"v3.0",from:"warmGray",to:"stone"}),this.stone},get trueGray(){return qr({version:"v3.0",from:"trueGray",to:"neutral"}),this.neutral},get coolGray(){return qr({version:"v3.0",from:"coolGray",to:"gray"}),this.gray},get blueGray(){return qr({version:"v3.0",from:"blueGray",to:"slate"}),this.slate}}});function Hs(r,...e){for(let t of e){for(let i in t)r?.hasOwnProperty?.(i)||(r[i]=t[i]);for(let i of Object.getOwnPropertySymbols(t))r?.hasOwnProperty?.(i)||(r[i]=t[i])}return r}var Ef=P(()=>{u()});function kt(r){if(Array.isArray(r))return r;let e=r.split("[").length-1,t=r.split("]").length-1;if(e!==t)throw new Error(`Path is invalid. Has unbalanced brackets: ${r}`);return r.split(/\.(?![^\[]*\])|[\[\]]/g).filter(Boolean)}var Yi=P(()=>{u()});function we(r,e){return Ki.future.includes(e)?r.future==="all"||(r?.future?.[e]??Of[e]??!1):Ki.experimental.includes(e)?r.experimental==="all"||(r?.experimental?.[e]??Of[e]??!1):!1}function Tf(r){return r.experimental==="all"?Ki.experimental:Object.keys(r?.experimental??{}).filter(e=>Ki.experimental.includes(e)&&r.experimental[e])}function Rf(r){if(m.env.JEST_WORKER_ID===void 0&&Tf(r).length>0){let e=Tf(r).map(t=>Qe.yellow(t)).join(", ");G.warn("experimental-flags-enabled",[`You have enabled experimental features: ${e}`,"Experimental features in Tailwind CSS are not covered by semver, may introduce breaking changes, and can change at any time."])}}var Of,Ki,ct=P(()=>{u();Qi();Be();Of={optimizeUniversalDefaults:!1,generalizedModifiers:!0,disableColorOpacityUtilitiesByDefault:!1,relativeContentPathsByDefault:!1},Ki={future:["hoverOnlyWhenSupported","respectDefaultRingColorOpacity","disableColorOpacityUtilitiesByDefault","relativeContentPathsByDefault"],experimental:["optimizeUniversalDefaults","generalizedModifiers"]}});function Pf(r){(()=>{if(r.purge||!r.content||!Array.isArray(r.content)&&!(typeof r.content=="object"&&r.content!==null))return!1;if(Array.isArray(r.content))return r.content.every(t=>typeof t=="string"?!0:!(typeof t?.raw!="string"||t?.extension&&typeof t?.extension!="string"));if(typeof r.content=="object"&&r.content!==null){if(Object.keys(r.content).some(t=>!["files","relative","extract","transform"].includes(t)))return!1;if(Array.isArray(r.content.files)){if(!r.content.files.every(t=>typeof t=="string"?!0:!(typeof t?.raw!="string"||t?.extension&&typeof t?.extension!="string")))return!1;if(typeof r.content.extract=="object"){for(let t of Object.values(r.content.extract))if(typeof t!="function")return!1}else if(!(r.content.extract===void 0||typeof r.content.extract=="function"))return!1;if(typeof r.content.transform=="object"){for(let t of Object.values(r.content.transform))if(typeof t!="function")return!1}else if(!(r.content.transform===void 0||typeof r.content.transform=="function"))return!1;if(typeof r.content.relative!="boolean"&&typeof r.content.relative!="undefined")return!1}return!0}return!1})()||G.warn("purge-deprecation",["The `purge`/`content` options have changed in Tailwind CSS v3.0.","Update your configuration file to eliminate this warning.","https://tailwindcss.com/docs/upgrade-guide#configure-content-sources"]),r.safelist=(()=>{let{content:t,purge:i,safelist:n}=r;return Array.isArray(n)?n:Array.isArray(t?.safelist)?t.safelist:Array.isArray(i?.safelist)?i.safelist:Array.isArray(i?.options?.safelist)?i.options.safelist:[]})(),r.blocklist=(()=>{let{blocklist:t}=r;if(Array.isArray(t)){if(t.every(i=>typeof i=="string"))return t;G.warn("blocklist-invalid",["The `blocklist` option must be an array of strings.","https://tailwindcss.com/docs/content-configuration#discarding-classes"])}return[]})(),typeof r.prefix=="function"?(G.warn("prefix-function",["As of Tailwind CSS v3.0, `prefix` cannot be a function.","Update `prefix` in your configuration to be a string to eliminate this warning.","https://tailwindcss.com/docs/upgrade-guide#prefix-cannot-be-a-function"]),r.prefix=""):r.prefix=r.prefix??"",r.content={relative:(()=>{let{content:t}=r;return t?.relative?t.relative:we(r,"relativeContentPathsByDefault")})(),files:(()=>{let{content:t,purge:i}=r;return Array.isArray(i)?i:Array.isArray(i?.content)?i.content:Array.isArray(t)?t:Array.isArray(t?.content)?t.content:Array.isArray(t?.files)?t.files:[]})(),extract:(()=>{let t=(()=>r.purge?.extract?r.purge.extract:r.content?.extract?r.content.extract:r.purge?.extract?.DEFAULT?r.purge.extract.DEFAULT:r.content?.extract?.DEFAULT?r.content.extract.DEFAULT:r.purge?.options?.extractors?r.purge.options.extractors:r.content?.options?.extractors?r.content.options.extractors:{})(),i={},n=(()=>{if(r.purge?.options?.defaultExtractor)return r.purge.options.defaultExtractor;if(r.content?.options?.defaultExtractor)return r.content.options.defaultExtractor})();if(n!==void 0&&(i.DEFAULT=n),typeof t=="function")i.DEFAULT=t;else if(Array.isArray(t))for(let{extensions:s,extractor:a}of t??[])for(let o of s)i[o]=a;else typeof t=="object"&&t!==null&&Object.assign(i,t);return i})(),transform:(()=>{let t=(()=>r.purge?.transform?r.purge.transform:r.content?.transform?r.content.transform:r.purge?.transform?.DEFAULT?r.purge.transform.DEFAULT:r.content?.transform?.DEFAULT?r.content.transform.DEFAULT:{})(),i={};return typeof t=="function"?i.DEFAULT=t:typeof t=="object"&&t!==null&&Object.assign(i,t),i})()};for(let t of r.content.files)if(typeof t=="string"&&/{([^,]*?)}/g.test(t)){G.warn("invalid-glob-braces",[`The glob pattern ${zs(t)} in your Tailwind CSS configuration is invalid.`,`Update it to ${zs(t.replace(/{([^,]*?)}/g,"$1"))} to silence this warning.`]);break}return r}var If=P(()=>{u();ct();Be()});function ke(r){if(Object.prototype.toString.call(r)!=="[object Object]")return!1;let e=Object.getPrototypeOf(r);return e===null||Object.getPrototypeOf(e)===null}var Kt=P(()=>{u()});function St(r){return Array.isArray(r)?r.map(e=>St(e)):typeof r=="object"&&r!==null?Object.fromEntries(Object.entries(r).map(([e,t])=>[e,St(t)])):r}var Xi=P(()=>{u()});function jt(r){return r.replace(/\\,/g,"\\2c ")}var Zi=P(()=>{u()});var Ws,Df=P(()=>{u();Ws={aliceblue:[240,248,255],antiquewhite:[250,235,215],aqua:[0,255,255],aquamarine:[127,255,212],azure:[240,255,255],beige:[245,245,220],bisque:[255,228,196],black:[0,0,0],blanchedalmond:[255,235,205],blue:[0,0,255],blueviolet:[138,43,226],brown:[165,42,42],burlywood:[222,184,135],cadetblue:[95,158,160],chartreuse:[127,255,0],chocolate:[210,105,30],coral:[255,127,80],cornflowerblue:[100,149,237],cornsilk:[255,248,220],crimson:[220,20,60],cyan:[0,255,255],darkblue:[0,0,139],darkcyan:[0,139,139],darkgoldenrod:[184,134,11],darkgray:[169,169,169],darkgreen:[0,100,0],darkgrey:[169,169,169],darkkhaki:[189,183,107],darkmagenta:[139,0,139],darkolivegreen:[85,107,47],darkorange:[255,140,0],darkorchid:[153,50,204],darkred:[139,0,0],darksalmon:[233,150,122],darkseagreen:[143,188,143],darkslateblue:[72,61,139],darkslategray:[47,79,79],darkslategrey:[47,79,79],darkturquoise:[0,206,209],darkviolet:[148,0,211],deeppink:[255,20,147],deepskyblue:[0,191,255],dimgray:[105,105,105],dimgrey:[105,105,105],dodgerblue:[30,144,255],firebrick:[178,34,34],floralwhite:[255,250,240],forestgreen:[34,139,34],fuchsia:[255,0,255],gainsboro:[220,220,220],ghostwhite:[248,248,255],gold:[255,215,0],goldenrod:[218,165,32],gray:[128,128,128],green:[0,128,0],greenyellow:[173,255,47],grey:[128,128,128],honeydew:[240,255,240],hotpink:[255,105,180],indianred:[205,92,92],indigo:[75,0,130],ivory:[255,255,240],khaki:[240,230,140],lavender:[230,230,250],lavenderblush:[255,240,245],lawngreen:[124,252,0],lemonchiffon:[255,250,205],lightblue:[173,216,230],lightcoral:[240,128,128],lightcyan:[224,255,255],lightgoldenrodyellow:[250,250,210],lightgray:[211,211,211],lightgreen:[144,238,144],lightgrey:[211,211,211],lightpink:[255,182,193],lightsalmon:[255,160,122],lightseagreen:[32,178,170],lightskyblue:[135,206,250],lightslategray:[119,136,153],lightslategrey:[119,136,153],lightsteelblue:[176,196,222],lightyellow:[255,255,224],lime:[0,255,0],limegreen:[50,205,50],linen:[250,240,230],magenta:[255,0,255],maroon:[128,0,0],mediumaquamarine:[102,205,170],mediumblue:[0,0,205],mediumorchid:[186,85,211],mediumpurple:[147,112,219],mediumseagreen:[60,179,113],mediumslateblue:[123,104,238],mediumspringgreen:[0,250,154],mediumturquoise:[72,209,204],mediumvioletred:[199,21,133],midnightblue:[25,25,112],mintcream:[245,255,250],mistyrose:[255,228,225],moccasin:[255,228,181],navajowhite:[255,222,173],navy:[0,0,128],oldlace:[253,245,230],olive:[128,128,0],olivedrab:[107,142,35],orange:[255,165,0],orangered:[255,69,0],orchid:[218,112,214],palegoldenrod:[238,232,170],palegreen:[152,251,152],paleturquoise:[175,238,238],palevioletred:[219,112,147],papayawhip:[255,239,213],peachpuff:[255,218,185],peru:[205,133,63],pink:[255,192,203],plum:[221,160,221],powderblue:[176,224,230],purple:[128,0,128],rebeccapurple:[102,51,153],red:[255,0,0],rosybrown:[188,143,143],royalblue:[65,105,225],saddlebrown:[139,69,19],salmon:[250,128,114],sandybrown:[244,164,96],seagreen:[46,139,87],seashell:[255,245,238],sienna:[160,82,45],silver:[192,192,192],skyblue:[135,206,235],slateblue:[106,90,205],slategray:[112,128,144],slategrey:[112,128,144],snow:[255,250,250],springgreen:[0,255,127],steelblue:[70,130,180],tan:[210,180,140],teal:[0,128,128],thistle:[216,191,216],tomato:[255,99,71],turquoise:[64,224,208],violet:[238,130,238],wheat:[245,222,179],white:[255,255,255],whitesmoke:[245,245,245],yellow:[255,255,0],yellowgreen:[154,205,50]}});function $r(r,{loose:e=!1}={}){if(typeof r!="string")return null;if(r=r.trim(),r==="transparent")return{mode:"rgb",color:["0","0","0"],alpha:"0"};if(r in Ws)return{mode:"rgb",color:Ws[r].map(s=>s.toString())};let t=r.replace(zv,(s,a,o,l,c)=>["#",a,a,o,o,l,l,c?c+c:""].join("")).match(jv);if(t!==null)return{mode:"rgb",color:[parseInt(t[1],16),parseInt(t[2],16),parseInt(t[3],16)].map(s=>s.toString()),alpha:t[4]?(parseInt(t[4],16)/255).toString():void 0};let i=r.match(Uv)??r.match(Vv);if(i===null)return null;let n=[i[2],i[3],i[4]].filter(Boolean).map(s=>s.toString());return n.length===2&&n[0].startsWith("var(")?{mode:i[1],color:[n[0]],alpha:n[1]}:!e&&n.length!==3||n.length<3&&!n.some(s=>/^var\(.*?\)$/.test(s))?null:{mode:i[1],color:n,alpha:i[5]?.toString?.()}}function Gs({mode:r,color:e,alpha:t}){let i=t!==void 0;return r==="rgba"||r==="hsla"?`${r}(${e.join(", ")}${i?`, ${t}`:""})`:`${r}(${e.join(" ")}${i?` / ${t}`:""})`}var jv,zv,At,Ji,qf,Ct,Uv,Vv,Qs=P(()=>{u();Df();jv=/^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})?$/i,zv=/^#([a-f\d])([a-f\d])([a-f\d])([a-f\d])?$/i,At=/(?:\d+|\d*\.\d+)%?/,Ji=/(?:\s*,\s*|\s+)/,qf=/\s*[,/]\s*/,Ct=/var\(--(?:[^ )]*?)(?:,(?:[^ )]*?|var\(--[^ )]*?\)))?\)/,Uv=new RegExp(`^(rgba?)\\(\\s*(${At.source}|${Ct.source})(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${qf.source}(${At.source}|${Ct.source}))?\\s*\\)$`),Vv=new RegExp(`^(hsla?)\\(\\s*((?:${At.source})(?:deg|rad|grad|turn)?|${Ct.source})(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${qf.source}(${At.source}|${Ct.source}))?\\s*\\)$`)});function Je(r,e,t){if(typeof r=="function")return r({opacityValue:e});let i=$r(r,{loose:!0});return i===null?t:Gs({...i,alpha:e})}function Ae({color:r,property:e,variable:t}){let i=[].concat(e);if(typeof r=="function")return{[t]:"1",...Object.fromEntries(i.map(s=>[s,r({opacityVariable:t,opacityValue:`var(${t}, 1)`})]))};let n=$r(r);return n===null?Object.fromEntries(i.map(s=>[s,r])):n.alpha!==void 0?Object.fromEntries(i.map(s=>[s,r])):{[t]:"1",...Object.fromEntries(i.map(s=>[s,Gs({...n,alpha:`var(${t}, 1)`})]))}}var Lr=P(()=>{u();Qs()});function ve(r,e){let t=[],i=[],n=0,s=!1;for(let a=0;a<r.length;a++){let o=r[a];t.length===0&&o===e[0]&&!s&&(e.length===1||r.slice(a,a+e.length)===e)&&(i.push(r.slice(n,a)),n=a+e.length),s=s?!1:o==="\\",o==="("||o==="["||o==="{"?t.push(o):(o===")"&&t[t.length-1]==="("||o==="]"&&t[t.length-1]==="["||o==="}"&&t[t.length-1]==="{")&&t.pop()}return i.push(r.slice(n)),i}var zt=P(()=>{u()});function en(r){return ve(r,",").map(t=>{let i=t.trim(),n={raw:i},s=i.split(Wv),a=new Set;for(let o of s)$f.lastIndex=0,!a.has("KEYWORD")&&Hv.has(o)?(n.keyword=o,a.add("KEYWORD")):$f.test(o)?a.has("X")?a.has("Y")?a.has("BLUR")?a.has("SPREAD")||(n.spread=o,a.add("SPREAD")):(n.blur=o,a.add("BLUR")):(n.y=o,a.add("Y")):(n.x=o,a.add("X")):n.color?(n.unknown||(n.unknown=[]),n.unknown.push(o)):n.color=o;return n.valid=n.x!==void 0&&n.y!==void 0,n})}function Lf(r){return r.map(e=>e.valid?[e.keyword,e.x,e.y,e.blur,e.spread,e.color].filter(Boolean).join(" "):e.raw).join(", ")}var Hv,Wv,$f,Ys=P(()=>{u();zt();Hv=new Set(["inset","inherit","initial","revert","unset"]),Wv=/\ +(?![^(]*\))/g,$f=/^-?(\d+|\.\d+)(.*?)$/g});function Ks(r){return Gv.some(e=>new RegExp(`^${e}\\(.*\\)`).test(r))}function K(r,e=null,t=!0){let i=e&&Qv.has(e.property);return r.startsWith("--")&&!i?`var(${r})`:r.includes("url(")?r.split(/(url\(.*?\))/g).filter(Boolean).map(n=>/^url\(.*?\)$/.test(n)?n:K(n,e,!1)).join(""):(r=r.replace(/([^\\])_+/g,(n,s)=>s+" ".repeat(n.length-1)).replace(/^_/g," ").replace(/\\_/g,"_"),t&&(r=r.trim()),r=Yv(r),r)}function Ye(r){return r.includes("=")&&(r=r.replace(/(=.*)/g,(e,t)=>{if(t[1]==="'"||t[1]==='"')return t;if(t.length>2){let i=t[t.length-1];if(t[t.length-2]===" "&&(i==="i"||i==="I"||i==="s"||i==="S"))return`="${t.slice(1,-2)}" ${t[t.length-1]}`}return`="${t.slice(1)}"`})),r}function Yv(r){let e=["theme"],t=["min-content","max-content","fit-content","safe-area-inset-top","safe-area-inset-right","safe-area-inset-bottom","safe-area-inset-left","titlebar-area-x","titlebar-area-y","titlebar-area-width","titlebar-area-height","keyboard-inset-top","keyboard-inset-right","keyboard-inset-bottom","keyboard-inset-left","keyboard-inset-width","keyboard-inset-height","radial-gradient","linear-gradient","conic-gradient","repeating-radial-gradient","repeating-linear-gradient","repeating-conic-gradient","anchor-size"];return r.replace(/(calc|min|max|clamp)\(.+\)/g,i=>{let n="";function s(){let a=n.trimEnd();return a[a.length-1]}for(let a=0;a<i.length;a++){let o=function(f){return f.split("").every((d,p)=>i[a+p]===d)},l=function(f){let d=1/0;for(let h of f){let b=i.indexOf(h,a);b!==-1&&b<d&&(d=b)}let p=i.slice(a,d);return a+=p.length-1,p},c=i[a];if(o("var"))n+=l([")",","]);else if(t.some(f=>o(f))){let f=t.find(d=>o(d));n+=f,a+=f.length-1}else e.some(f=>o(f))?n+=l([")"]):o("[")?n+=l(["]"]):["+","-","*","/"].includes(c)&&!["(","+","-","*","/",","].includes(s())?n+=` ${c} `:n+=c}return n.replace(/\s+/g," ")})}function Xs(r){return r.startsWith("url(")}function Zs(r){return!isNaN(Number(r))||Ks(r)}function Mr(r){return r.endsWith("%")&&Zs(r.slice(0,-1))||Ks(r)}function Nr(r){return r==="0"||new RegExp(`^[+-]?[0-9]*.?[0-9]+(?:[eE][+-]?[0-9]+)?${Xv}$`).test(r)||Ks(r)}function Mf(r){return Zv.has(r)}function Nf(r){let e=en(K(r));for(let t of e)if(!t.valid)return!1;return!0}function Bf(r){let e=0;return ve(r,"_").every(i=>(i=K(i),i.startsWith("var(")?!0:$r(i,{loose:!0})!==null?(e++,!0):!1))?e>0:!1}function Ff(r){let e=0;return ve(r,",").every(i=>(i=K(i),i.startsWith("var(")?!0:Xs(i)||ex(i)||["element(","image(","cross-fade(","image-set("].some(n=>i.startsWith(n))?(e++,!0):!1))?e>0:!1}function ex(r){r=K(r);for(let e of Jv)if(r.startsWith(`${e}(`))return!0;return!1}function jf(r){let e=0;return ve(r,"_").every(i=>(i=K(i),i.startsWith("var(")?!0:tx.has(i)||Nr(i)||Mr(i)?(e++,!0):!1))?e>0:!1}function zf(r){let e=0;return ve(r,",").every(i=>(i=K(i),i.startsWith("var(")?!0:i.includes(" ")&&!/(['"])([^"']+)\1/g.test(i)||/^\d/g.test(i)?!1:(e++,!0)))?e>0:!1}function Uf(r){return rx.has(r)}function Vf(r){return ix.has(r)}function Hf(r){return nx.has(r)}var Gv,Qv,Kv,Xv,Zv,Jv,tx,rx,ix,nx,Br=P(()=>{u();Qs();Ys();zt();Gv=["min","max","clamp","calc"];Qv=new Set(["scroll-timeline-name","timeline-scope","view-timeline-name","font-palette","anchor-name","anchor-scope","position-anchor","position-try-options","scroll-timeline","animation-timeline","view-timeline","position-try"]);Kv=["cm","mm","Q","in","pc","pt","px","em","ex","ch","rem","lh","rlh","vw","vh","vmin","vmax","vb","vi","svw","svh","lvw","lvh","dvw","dvh","cqw","cqh","cqi","cqb","cqmin","cqmax"],Xv=`(?:${Kv.join("|")})`;Zv=new Set(["thin","medium","thick"]);Jv=new Set(["conic-gradient","linear-gradient","radial-gradient","repeating-conic-gradient","repeating-linear-gradient","repeating-radial-gradient"]);tx=new Set(["center","top","right","bottom","left"]);rx=new Set(["serif","sans-serif","monospace","cursive","fantasy","system-ui","ui-serif","ui-sans-serif","ui-monospace","ui-rounded","math","emoji","fangsong"]);ix=new Set(["xx-small","x-small","small","medium","large","x-large","xx-large","xxx-large"]);nx=new Set(["larger","smaller"])});function Wf(r){let e=["cover","contain"];return ve(r,",").every(t=>{let i=ve(t,"_").filter(Boolean);return i.length===1&&e.includes(i[0])?!0:i.length!==1&&i.length!==2?!1:i.every(n=>Nr(n)||Mr(n)||n==="auto")})}var Gf=P(()=>{u();Br();zt()});function Qf(r,e){r.walkClasses(t=>{t.value=e(t.value),t.raws&&t.raws.value&&(t.raws.value=jt(t.raws.value))})}function Yf(r,e){if(!_t(r))return;let t=r.slice(1,-1);if(!!e(t))return K(t)}function sx(r,e={},t){let i=e[r];if(i!==void 0)return xt(i);if(_t(r)){let n=Yf(r,t);return n===void 0?void 0:xt(n)}}function tn(r,e={},{validate:t=()=>!0}={}){let i=e.values?.[r];return i!==void 0?i:e.supportsNegativeValues&&r.startsWith("-")?sx(r.slice(1),e.values,t):Yf(r,t)}function _t(r){return r.startsWith("[")&&r.endsWith("]")}function Kf(r){let e=r.lastIndexOf("/"),t=r.lastIndexOf("[",e),i=r.indexOf("]",e);return r[e-1]==="]"||r[e+1]==="["||t!==-1&&i!==-1&&t<e&&e<i&&(e=r.lastIndexOf("/",t)),e===-1||e===r.length-1?[r,void 0]:_t(r)&&!r.includes("]/[")?[r,void 0]:[r.slice(0,e),r.slice(e+1)]}function Xt(r){if(typeof r=="string"&&r.includes("<alpha-value>")){let e=r;return({opacityValue:t=1})=>e.replace(/<alpha-value>/g,t)}return r}function Xf(r){return K(r.slice(1,-1))}function ax(r,e={},{tailwindConfig:t={}}={}){if(e.values?.[r]!==void 0)return Xt(e.values?.[r]);let[i,n]=Kf(r);if(n!==void 0){let s=e.values?.[i]??(_t(i)?i.slice(1,-1):void 0);return s===void 0?void 0:(s=Xt(s),_t(n)?Je(s,Xf(n)):t.theme?.opacity?.[n]===void 0?void 0:Je(s,t.theme.opacity[n]))}return tn(r,e,{validate:Bf})}function ox(r,e={}){return e.values?.[r]}function qe(r){return(e,t)=>tn(e,t,{validate:r})}function lx(r,e){let t=r.indexOf(e);return t===-1?[void 0,r]:[r.slice(0,t),r.slice(t+1)]}function ea(r,e,t,i){if(t.values&&e in t.values)for(let{type:s}of r??[]){let a=Js[s](e,t,{tailwindConfig:i});if(a!==void 0)return[a,s,null]}if(_t(e)){let s=e.slice(1,-1),[a,o]=lx(s,":");if(!/^[\w-_]+$/g.test(a))o=s;else if(a!==void 0&&!Zf.includes(a))return[];if(o.length>0&&Zf.includes(a))return[tn(`[${o}]`,t),a,null]}let n=ta(r,e,t,i);for(let s of n)return s;return[]}function*ta(r,e,t,i){let n=we(i,"generalizedModifiers"),[s,a]=Kf(e);if(n&&t.modifiers!=null&&(t.modifiers==="any"||typeof t.modifiers=="object"&&(a&&_t(a)||a in t.modifiers))||(s=e,a=void 0),a!==void 0&&s===""&&(s="DEFAULT"),a!==void 0&&typeof t.modifiers=="object"){let l=t.modifiers?.[a]??null;l!==null?a=l:_t(a)&&(a=Xf(a))}for(let{type:l}of r??[]){let c=Js[l](s,t,{tailwindConfig:i});c!==void 0&&(yield[c,l,a??null])}}var Js,Zf,Fr=P(()=>{u();Zi();Lr();Br();Gi();Gf();ct();Js={any:tn,color:ax,url:qe(Xs),image:qe(Ff),length:qe(Nr),percentage:qe(Mr),position:qe(jf),lookup:ox,"generic-name":qe(Uf),"family-name":qe(zf),number:qe(Zs),"line-width":qe(Mf),"absolute-size":qe(Vf),"relative-size":qe(Hf),shadow:qe(Nf),size:qe(Wf)},Zf=Object.keys(Js)});function X(r){return typeof r=="function"?r({}):r}var ra=P(()=>{u()});function Zt(r){return typeof r=="function"}function jr(r,...e){let t=e.pop();for(let i of e)for(let n in i){let s=t(r[n],i[n]);s===void 0?ke(r[n])&&ke(i[n])?r[n]=jr({},r[n],i[n],t):r[n]=i[n]:r[n]=s}return r}function ux(r,...e){return Zt(r)?r(...e):r}function fx(r){return r.reduce((e,{extend:t})=>jr(e,t,(i,n)=>i===void 0?[n]:Array.isArray(i)?[n,...i]:[n,i]),{})}function cx(r){return{...r.reduce((e,t)=>Hs(e,t),{}),extend:fx(r)}}function Jf(r,e){if(Array.isArray(r)&&ke(r[0]))return r.concat(e);if(Array.isArray(e)&&ke(e[0])&&ke(r))return[r,...e];if(Array.isArray(e))return e}function px({extend:r,...e}){return jr(e,r,(t,i)=>!Zt(t)&&!i.some(Zt)?jr({},t,...i,Jf):(n,s)=>jr({},...[t,...i].map(a=>ux(a,n,s)),Jf))}function*dx(r){let e=kt(r);if(e.length===0||(yield e,Array.isArray(r)))return;let t=/^(.*?)\s*\/\s*([^/]+)$/,i=r.match(t);if(i!==null){let[,n,s]=i,a=kt(n);a.alpha=s,yield a}}function hx(r){let e=(t,i)=>{for(let n of dx(t)){let s=0,a=r;for(;a!=null&&s<n.length;)a=a[n[s++]],a=Zt(a)&&(n.alpha===void 0||s<=n.length-1)?a(e,ia):a;if(a!==void 0){if(n.alpha!==void 0){let o=Xt(a);return Je(o,n.alpha,X(o))}return ke(a)?St(a):a}}return i};return Object.assign(e,{theme:e,...ia}),Object.keys(r).reduce((t,i)=>(t[i]=Zt(r[i])?r[i](e,ia):r[i],t),{})}function ec(r){let e=[];return r.forEach(t=>{e=[...e,t];let i=t?.plugins??[];i.length!==0&&i.forEach(n=>{n.__isOptionsFunction&&(n=n()),e=[...e,...ec([n?.config??{}])]})}),e}function mx(r){return[...r].reduceRight((t,i)=>Zt(i)?i({corePlugins:t}):kf(i,t),vf)}function gx(r){return[...r].reduceRight((t,i)=>[...t,...i],[])}function na(r){let e=[...ec(r),{prefix:"",important:!1,separator:":"}];return Pf(Hs({theme:hx(px(cx(e.map(t=>t?.theme??{})))),corePlugins:mx(e.map(t=>t.corePlugins)),plugins:gx(r.map(t=>t?.plugins??[]))},...e))}var ia,tc=P(()=>{u();Gi();xf();Sf();Vs();Ef();Yi();If();Kt();Xi();Fr();Lr();ra();ia={colors:Us,negative(r){return Object.keys(r).filter(e=>r[e]!=="0").reduce((e,t)=>{let i=xt(r[t]);return i!==void 0&&(e[`-${t}`]=i),e},{})},breakpoints(r){return Object.keys(r).filter(e=>typeof r[e]=="string").reduce((e,t)=>({...e,[`screen-${t}`]:r[t]}),{})}}});var rn=x((f3,rc)=>{u();rc.exports={content:[],presets:[],darkMode:"media",theme:{accentColor:({theme:r})=>({...r("colors"),auto:"auto"}),animation:{none:"none",spin:"spin 1s linear infinite",ping:"ping 1s cubic-bezier(0, 0, 0.2, 1) infinite",pulse:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",bounce:"bounce 1s infinite"},aria:{busy:'busy="true"',checked:'checked="true"',disabled:'disabled="true"',expanded:'expanded="true"',hidden:'hidden="true"',pressed:'pressed="true"',readonly:'readonly="true"',required:'required="true"',selected:'selected="true"'},aspectRatio:{auto:"auto",square:"1 / 1",video:"16 / 9"},backdropBlur:({theme:r})=>r("blur"),backdropBrightness:({theme:r})=>r("brightness"),backdropContrast:({theme:r})=>r("contrast"),backdropGrayscale:({theme:r})=>r("grayscale"),backdropHueRotate:({theme:r})=>r("hueRotate"),backdropInvert:({theme:r})=>r("invert"),backdropOpacity:({theme:r})=>r("opacity"),backdropSaturate:({theme:r})=>r("saturate"),backdropSepia:({theme:r})=>r("sepia"),backgroundColor:({theme:r})=>r("colors"),backgroundImage:{none:"none","gradient-to-t":"linear-gradient(to top, var(--tw-gradient-stops))","gradient-to-tr":"linear-gradient(to top right, var(--tw-gradient-stops))","gradient-to-r":"linear-gradient(to right, var(--tw-gradient-stops))","gradient-to-br":"linear-gradient(to bottom right, var(--tw-gradient-stops))","gradient-to-b":"linear-gradient(to bottom, var(--tw-gradient-stops))","gradient-to-bl":"linear-gradient(to bottom left, var(--tw-gradient-stops))","gradient-to-l":"linear-gradient(to left, var(--tw-gradient-stops))","gradient-to-tl":"linear-gradient(to top left, var(--tw-gradient-stops))"},backgroundOpacity:({theme:r})=>r("opacity"),backgroundPosition:{bottom:"bottom",center:"center",left:"left","left-bottom":"left bottom","left-top":"left top",right:"right","right-bottom":"right bottom","right-top":"right top",top:"top"},backgroundSize:{auto:"auto",cover:"cover",contain:"contain"},blur:{0:"0",none:"",sm:"4px",DEFAULT:"8px",md:"12px",lg:"16px",xl:"24px","2xl":"40px","3xl":"64px"},borderColor:({theme:r})=>({...r("colors"),DEFAULT:r("colors.gray.200","currentColor")}),borderOpacity:({theme:r})=>r("opacity"),borderRadius:{none:"0px",sm:"0.125rem",DEFAULT:"0.25rem",md:"0.375rem",lg:"0.5rem",xl:"0.75rem","2xl":"1rem","3xl":"1.5rem",full:"9999px"},borderSpacing:({theme:r})=>({...r("spacing")}),borderWidth:{DEFAULT:"1px",0:"0px",2:"2px",4:"4px",8:"8px"},boxShadow:{sm:"0 1px 2px 0 rgb(0 0 0 / 0.05)",DEFAULT:"0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",md:"0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",lg:"0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",xl:"0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)","2xl":"0 25px 50px -12px rgb(0 0 0 / 0.25)",inner:"inset 0 2px 4px 0 rgb(0 0 0 / 0.05)",none:"none"},boxShadowColor:({theme:r})=>r("colors"),brightness:{0:"0",50:".5",75:".75",90:".9",95:".95",100:"1",105:"1.05",110:"1.1",125:"1.25",150:"1.5",200:"2"},caretColor:({theme:r})=>r("colors"),colors:({colors:r})=>({inherit:r.inherit,current:r.current,transparent:r.transparent,black:r.black,white:r.white,slate:r.slate,gray:r.gray,zinc:r.zinc,neutral:r.neutral,stone:r.stone,red:r.red,orange:r.orange,amber:r.amber,yellow:r.yellow,lime:r.lime,green:r.green,emerald:r.emerald,teal:r.teal,cyan:r.cyan,sky:r.sky,blue:r.blue,indigo:r.indigo,violet:r.violet,purple:r.purple,fuchsia:r.fuchsia,pink:r.pink,rose:r.rose}),columns:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12","3xs":"16rem","2xs":"18rem",xs:"20rem",sm:"24rem",md:"28rem",lg:"32rem",xl:"36rem","2xl":"42rem","3xl":"48rem","4xl":"56rem","5xl":"64rem","6xl":"72rem","7xl":"80rem"},container:{},content:{none:"none"},contrast:{0:"0",50:".5",75:".75",100:"1",125:"1.25",150:"1.5",200:"2"},cursor:{auto:"auto",default:"default",pointer:"pointer",wait:"wait",text:"text",move:"move",help:"help","not-allowed":"not-allowed",none:"none","context-menu":"context-menu",progress:"progress",cell:"cell",crosshair:"crosshair","vertical-text":"vertical-text",alias:"alias",copy:"copy","no-drop":"no-drop",grab:"grab",grabbing:"grabbing","all-scroll":"all-scroll","col-resize":"col-resize","row-resize":"row-resize","n-resize":"n-resize","e-resize":"e-resize","s-resize":"s-resize","w-resize":"w-resize","ne-resize":"ne-resize","nw-resize":"nw-resize","se-resize":"se-resize","sw-resize":"sw-resize","ew-resize":"ew-resize","ns-resize":"ns-resize","nesw-resize":"nesw-resize","nwse-resize":"nwse-resize","zoom-in":"zoom-in","zoom-out":"zoom-out"},divideColor:({theme:r})=>r("borderColor"),divideOpacity:({theme:r})=>r("borderOpacity"),divideWidth:({theme:r})=>r("borderWidth"),dropShadow:{sm:"0 1px 1px rgb(0 0 0 / 0.05)",DEFAULT:["0 1px 2px rgb(0 0 0 / 0.1)","0 1px 1px rgb(0 0 0 / 0.06)"],md:["0 4px 3px rgb(0 0 0 / 0.07)","0 2px 2px rgb(0 0 0 / 0.06)"],lg:["0 10px 8px rgb(0 0 0 / 0.04)","0 4px 3px rgb(0 0 0 / 0.1)"],xl:["0 20px 13px rgb(0 0 0 / 0.03)","0 8px 5px rgb(0 0 0 / 0.08)"],"2xl":"0 25px 25px rgb(0 0 0 / 0.15)",none:"0 0 #0000"},fill:({theme:r})=>({none:"none",...r("colors")}),flex:{1:"1 1 0%",auto:"1 1 auto",initial:"0 1 auto",none:"none"},flexBasis:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%"}),flexGrow:{0:"0",DEFAULT:"1"},flexShrink:{0:"0",DEFAULT:"1"},fontFamily:{sans:["ui-sans-serif","system-ui","sans-serif",'"Apple Color Emoji"','"Segoe UI Emoji"','"Segoe UI Symbol"','"Noto Color Emoji"'],serif:["ui-serif","Georgia","Cambria",'"Times New Roman"',"Times","serif"],mono:["ui-monospace","SFMono-Regular","Menlo","Monaco","Consolas",'"Liberation Mono"','"Courier New"',"monospace"]},fontSize:{xs:["0.75rem",{lineHeight:"1rem"}],sm:["0.875rem",{lineHeight:"1.25rem"}],base:["1rem",{lineHeight:"1.5rem"}],lg:["1.125rem",{lineHeight:"1.75rem"}],xl:["1.25rem",{lineHeight:"1.75rem"}],"2xl":["1.5rem",{lineHeight:"2rem"}],"3xl":["1.875rem",{lineHeight:"2.25rem"}],"4xl":["2.25rem",{lineHeight:"2.5rem"}],"5xl":["3rem",{lineHeight:"1"}],"6xl":["3.75rem",{lineHeight:"1"}],"7xl":["4.5rem",{lineHeight:"1"}],"8xl":["6rem",{lineHeight:"1"}],"9xl":["8rem",{lineHeight:"1"}]},fontWeight:{thin:"100",extralight:"200",light:"300",normal:"400",medium:"500",semibold:"600",bold:"700",extrabold:"800",black:"900"},gap:({theme:r})=>r("spacing"),gradientColorStops:({theme:r})=>r("colors"),gradientColorStopPositions:{"0%":"0%","5%":"5%","10%":"10%","15%":"15%","20%":"20%","25%":"25%","30%":"30%","35%":"35%","40%":"40%","45%":"45%","50%":"50%","55%":"55%","60%":"60%","65%":"65%","70%":"70%","75%":"75%","80%":"80%","85%":"85%","90%":"90%","95%":"95%","100%":"100%"},grayscale:{0:"0",DEFAULT:"100%"},gridAutoColumns:{auto:"auto",min:"min-content",max:"max-content",fr:"minmax(0, 1fr)"},gridAutoRows:{auto:"auto",min:"min-content",max:"max-content",fr:"minmax(0, 1fr)"},gridColumn:{auto:"auto","span-1":"span 1 / span 1","span-2":"span 2 / span 2","span-3":"span 3 / span 3","span-4":"span 4 / span 4","span-5":"span 5 / span 5","span-6":"span 6 / span 6","span-7":"span 7 / span 7","span-8":"span 8 / span 8","span-9":"span 9 / span 9","span-10":"span 10 / span 10","span-11":"span 11 / span 11","span-12":"span 12 / span 12","span-full":"1 / -1"},gridColumnEnd:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridColumnStart:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridRow:{auto:"auto","span-1":"span 1 / span 1","span-2":"span 2 / span 2","span-3":"span 3 / span 3","span-4":"span 4 / span 4","span-5":"span 5 / span 5","span-6":"span 6 / span 6","span-7":"span 7 / span 7","span-8":"span 8 / span 8","span-9":"span 9 / span 9","span-10":"span 10 / span 10","span-11":"span 11 / span 11","span-12":"span 12 / span 12","span-full":"1 / -1"},gridRowEnd:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridRowStart:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridTemplateColumns:{none:"none",subgrid:"subgrid",1:"repeat(1, minmax(0, 1fr))",2:"repeat(2, minmax(0, 1fr))",3:"repeat(3, minmax(0, 1fr))",4:"repeat(4, minmax(0, 1fr))",5:"repeat(5, minmax(0, 1fr))",6:"repeat(6, minmax(0, 1fr))",7:"repeat(7, minmax(0, 1fr))",8:"repeat(8, minmax(0, 1fr))",9:"repeat(9, minmax(0, 1fr))",10:"repeat(10, minmax(0, 1fr))",11:"repeat(11, minmax(0, 1fr))",12:"repeat(12, minmax(0, 1fr))"},gridTemplateRows:{none:"none",subgrid:"subgrid",1:"repeat(1, minmax(0, 1fr))",2:"repeat(2, minmax(0, 1fr))",3:"repeat(3, minmax(0, 1fr))",4:"repeat(4, minmax(0, 1fr))",5:"repeat(5, minmax(0, 1fr))",6:"repeat(6, minmax(0, 1fr))",7:"repeat(7, minmax(0, 1fr))",8:"repeat(8, minmax(0, 1fr))",9:"repeat(9, minmax(0, 1fr))",10:"repeat(10, minmax(0, 1fr))",11:"repeat(11, minmax(0, 1fr))",12:"repeat(12, minmax(0, 1fr))"},height:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%",full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),hueRotate:{0:"0deg",15:"15deg",30:"30deg",60:"60deg",90:"90deg",180:"180deg"},inset:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%",full:"100%"}),invert:{0:"0",DEFAULT:"100%"},keyframes:{spin:{to:{transform:"rotate(360deg)"}},ping:{"75%, 100%":{transform:"scale(2)",opacity:"0"}},pulse:{"50%":{opacity:".5"}},bounce:{"0%, 100%":{transform:"translateY(-25%)",animationTimingFunction:"cubic-bezier(0.8,0,1,1)"},"50%":{transform:"none",animationTimingFunction:"cubic-bezier(0,0,0.2,1)"}}},letterSpacing:{tighter:"-0.05em",tight:"-0.025em",normal:"0em",wide:"0.025em",wider:"0.05em",widest:"0.1em"},lineHeight:{none:"1",tight:"1.25",snug:"1.375",normal:"1.5",relaxed:"1.625",loose:"2",3:".75rem",4:"1rem",5:"1.25rem",6:"1.5rem",7:"1.75rem",8:"2rem",9:"2.25rem",10:"2.5rem"},listStyleType:{none:"none",disc:"disc",decimal:"decimal"},listStyleImage:{none:"none"},margin:({theme:r})=>({auto:"auto",...r("spacing")}),lineClamp:{1:"1",2:"2",3:"3",4:"4",5:"5",6:"6"},maxHeight:({theme:r})=>({...r("spacing"),none:"none",full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),maxWidth:({theme:r,breakpoints:e})=>({...r("spacing"),none:"none",xs:"20rem",sm:"24rem",md:"28rem",lg:"32rem",xl:"36rem","2xl":"42rem","3xl":"48rem","4xl":"56rem","5xl":"64rem","6xl":"72rem","7xl":"80rem",full:"100%",min:"min-content",max:"max-content",fit:"fit-content",prose:"65ch",...e(r("screens"))}),minHeight:({theme:r})=>({...r("spacing"),full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),minWidth:({theme:r})=>({...r("spacing"),full:"100%",min:"min-content",max:"max-content",fit:"fit-content"}),objectPosition:{bottom:"bottom",center:"center",left:"left","left-bottom":"left bottom","left-top":"left top",right:"right","right-bottom":"right bottom","right-top":"right top",top:"top"},opacity:{0:"0",5:"0.05",10:"0.1",15:"0.15",20:"0.2",25:"0.25",30:"0.3",35:"0.35",40:"0.4",45:"0.45",50:"0.5",55:"0.55",60:"0.6",65:"0.65",70:"0.7",75:"0.75",80:"0.8",85:"0.85",90:"0.9",95:"0.95",100:"1"},order:{first:"-9999",last:"9999",none:"0",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12"},outlineColor:({theme:r})=>r("colors"),outlineOffset:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},outlineWidth:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},padding:({theme:r})=>r("spacing"),placeholderColor:({theme:r})=>r("colors"),placeholderOpacity:({theme:r})=>r("opacity"),ringColor:({theme:r})=>({DEFAULT:r("colors.blue.500","#3b82f6"),...r("colors")}),ringOffsetColor:({theme:r})=>r("colors"),ringOffsetWidth:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},ringOpacity:({theme:r})=>({DEFAULT:"0.5",...r("opacity")}),ringWidth:{DEFAULT:"3px",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},rotate:{0:"0deg",1:"1deg",2:"2deg",3:"3deg",6:"6deg",12:"12deg",45:"45deg",90:"90deg",180:"180deg"},saturate:{0:"0",50:".5",100:"1",150:"1.5",200:"2"},scale:{0:"0",50:".5",75:".75",90:".9",95:".95",100:"1",105:"1.05",110:"1.1",125:"1.25",150:"1.5"},screens:{sm:"640px",md:"768px",lg:"1024px",xl:"1280px","2xl":"1536px"},scrollMargin:({theme:r})=>({...r("spacing")}),scrollPadding:({theme:r})=>r("spacing"),sepia:{0:"0",DEFAULT:"100%"},skew:{0:"0deg",1:"1deg",2:"2deg",3:"3deg",6:"6deg",12:"12deg"},space:({theme:r})=>({...r("spacing")}),spacing:{px:"1px",0:"0px",.5:"0.125rem",1:"0.25rem",1.5:"0.375rem",2:"0.5rem",2.5:"0.625rem",3:"0.75rem",3.5:"0.875rem",4:"1rem",5:"1.25rem",6:"1.5rem",7:"1.75rem",8:"2rem",9:"2.25rem",10:"2.5rem",11:"2.75rem",12:"3rem",14:"3.5rem",16:"4rem",20:"5rem",24:"6rem",28:"7rem",32:"8rem",36:"9rem",40:"10rem",44:"11rem",48:"12rem",52:"13rem",56:"14rem",60:"15rem",64:"16rem",72:"18rem",80:"20rem",96:"24rem"},stroke:({theme:r})=>({none:"none",...r("colors")}),strokeWidth:{0:"0",1:"1",2:"2"},supports:{},data:{},textColor:({theme:r})=>r("colors"),textDecorationColor:({theme:r})=>r("colors"),textDecorationThickness:{auto:"auto","from-font":"from-font",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},textIndent:({theme:r})=>({...r("spacing")}),textOpacity:({theme:r})=>r("opacity"),textUnderlineOffset:{auto:"auto",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},transformOrigin:{center:"center",top:"top","top-right":"top right",right:"right","bottom-right":"bottom right",bottom:"bottom","bottom-left":"bottom left",left:"left","top-left":"top left"},transitionDelay:{0:"0s",75:"75ms",100:"100ms",150:"150ms",200:"200ms",300:"300ms",500:"500ms",700:"700ms",1e3:"1000ms"},transitionDuration:{DEFAULT:"150ms",0:"0s",75:"75ms",100:"100ms",150:"150ms",200:"200ms",300:"300ms",500:"500ms",700:"700ms",1e3:"1000ms"},transitionProperty:{none:"none",all:"all",DEFAULT:"color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter",colors:"color, background-color, border-color, text-decoration-color, fill, stroke",opacity:"opacity",shadow:"box-shadow",transform:"transform"},transitionTimingFunction:{DEFAULT:"cubic-bezier(0.4, 0, 0.2, 1)",linear:"linear",in:"cubic-bezier(0.4, 0, 1, 1)",out:"cubic-bezier(0, 0, 0.2, 1)","in-out":"cubic-bezier(0.4, 0, 0.2, 1)"},translate:({theme:r})=>({...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%",full:"100%"}),size:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%",min:"min-content",max:"max-content",fit:"fit-content"}),width:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%",screen:"100vw",svw:"100svw",lvw:"100lvw",dvw:"100dvw",min:"min-content",max:"max-content",fit:"fit-content"}),willChange:{auto:"auto",scroll:"scroll-position",contents:"contents",transform:"transform"},zIndex:{auto:"auto",0:"0",10:"10",20:"20",30:"30",40:"40",50:"50"}},plugins:[]}});function nn(r){let e=(r?.presets??[ic.default]).slice().reverse().flatMap(n=>nn(n instanceof Function?n():n)),t={respectDefaultRingColorOpacity:{theme:{ringColor:({theme:n})=>({DEFAULT:"#3b82f67f",...n("colors")})}},disableColorOpacityUtilitiesByDefault:{corePlugins:{backgroundOpacity:!1,borderOpacity:!1,divideOpacity:!1,placeholderOpacity:!1,ringOpacity:!1,textOpacity:!1}}},i=Object.keys(t).filter(n=>we(r,n)).map(n=>t[n]);return[r,...i,...e]}var ic,nc=P(()=>{u();ic=pe(rn());ct()});var sc={};Ge(sc,{default:()=>zr});function zr(...r){let[,...e]=nn(r[0]);return na([...r,...e])}var sa=P(()=>{u();tc();nc()});var Ur={};Ge(Ur,{default:()=>me});var me,et=P(()=>{u();me={resolve:r=>r,extname:r=>"."+r.split(".").pop()}});function sn(r){return typeof r=="object"&&r!==null}function bx(r){return Object.keys(r).length===0}function ac(r){return typeof r=="string"||r instanceof String}function aa(r){return sn(r)&&r.config===void 0&&!bx(r)?null:sn(r)&&r.config!==void 0&&ac(r.config)?me.resolve(r.config):sn(r)&&r.config!==void 0&&sn(r.config)?null:ac(r)?me.resolve(r):wx()}function wx(){for(let r of yx)try{let e=me.resolve(r);return be.accessSync(e),e}catch(e){}return null}var yx,oc=P(()=>{u();ft();et();yx=["./tailwind.config.js","./tailwind.config.cjs","./tailwind.config.mjs","./tailwind.config.ts","./tailwind.config.cts","./tailwind.config.mts"]});var lc={};Ge(lc,{default:()=>oa});var oa,la=P(()=>{u();oa={parse:r=>({href:r})}});var ua=x(()=>{u()});var an=x((v3,cc)=>{u();"use strict";var uc=(Qi(),Af),fc=ua(),Jt=class extends Error{constructor(e,t,i,n,s,a){super(e);this.name="CssSyntaxError",this.reason=e,s&&(this.file=s),n&&(this.source=n),a&&(this.plugin=a),typeof t!="undefined"&&typeof i!="undefined"&&(typeof t=="number"?(this.line=t,this.column=i):(this.line=t.line,this.column=t.column,this.endLine=i.line,this.endColumn=i.column)),this.setMessage(),Error.captureStackTrace&&Error.captureStackTrace(this,Jt)}setMessage(){this.message=this.plugin?this.plugin+": ":"",this.message+=this.file?this.file:"<css input>",typeof this.line!="undefined"&&(this.message+=":"+this.line+":"+this.column),this.message+=": "+this.reason}showSourceCode(e){if(!this.source)return"";let t=this.source;e==null&&(e=uc.isColorSupported);let i=f=>f,n=f=>f,s=f=>f;if(e){let{bold:f,gray:d,red:p}=uc.createColors(!0);n=h=>f(p(h)),i=h=>d(h),fc&&(s=h=>fc(h))}let a=t.split(/\r?\n/),o=Math.max(this.line-3,0),l=Math.min(this.line+2,a.length),c=String(l).length;return a.slice(o,l).map((f,d)=>{let p=o+1+d,h=" "+(" "+p).slice(-c)+" | ";if(p===this.line){if(f.length>160){let v=20,y=Math.max(0,this.column-v),w=Math.max(this.column+v,this.endColumn+v),k=f.slice(y,w),S=i(h.replace(/\d/g," "))+f.slice(0,Math.min(this.column-1,v-1)).replace(/[^\t]/g," ");return n(">")+i(h)+s(k)+`
  `+S+n("^")}let b=i(h.replace(/\d/g," "))+f.slice(0,this.column-1).replace(/[^\t]/g," ");return n(">")+i(h)+s(f)+`
@@ -125,7 +125,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         {
           hostMatch: 'kcyboy123-png.github.io',
           label: 'GitHub Pages (kcyboy123-png.github.io)',
-          key: '',
+          key: 'C4A32BC4-D882-4575-85AF-E04B5B43FC76',
           regUrl: 'https://kcyboy123-png.github.io',
           expires: ''
         }
@@ -141,7 +141,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         for (var i = 0; i < window.__VWORLD_HOST_PRESETS.length; i++) {
           var pr = window.__VWORLD_HOST_PRESETS[i];
           if (!pr.key) continue;
-          if (host === pr.hostMatch || host.slice(-(pr.hostMatch.length + 1)) === '.' + pr.hostMatch) {
+          if (host === pr.hostMatch) {
             return { key: pr.key, domain: qDom || '', regUrl: pr.regUrl, matchedPreset: pr, source: 'preset' };
           }
         }
@@ -182,7 +182,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         window.__VWORLD_BOOT.matchedPreset = resolved.matchedPreset || null;
         window.__VWORLD_BOOT.source = resolved.source;
 
-        if (resolved.key && resolved.key.length >= 12) {
+        if (navigator.onLine && resolved.key && resolved.key.length >= 12) {
           window.__VWORLD_BOOT.scriptInjected = true;
           var vwSrc1 = 'https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=' + encodeURIComponent(resolved.key);
           if (resolved.domain) {
@@ -1743,14 +1743,41 @@ body.tod-night #vworld-atmo-grade {
   </div>
 
   
+
+<div id="credit46" hidden>Esri · AWS · OpenFreeMap © OpenMapTiles · © OpenStreetMap</div>
 <div id="modal-api-map" class="hidden" role="dialog" aria-modal="true" aria-labelledby="v44-title">
  <div class="m44-card">
   <div class="m44-head">
    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="#53dfcc" stroke-width="1.6"/><path d="M23 7 18 18 8 24 13 13Z" fill="#74efd7"/><path d="M13 13 8 24 18 18Z" fill="#fff"/></svg>
    <h2 id="v44-title">한반도 탐사 지도</h2>
    <span id="lbl-apimap-tile-status" role="status">표고 자료 준비 중</span>
+
+<button type="button" id="api46-open" aria-haspopup="dialog">비행 지도</button>
    <button id="btn-apimap-close" aria-label="지도 닫기">닫기　✕</button>
   </div>
+
+<style>
+#modal-api-map #api46-open{margin-left:auto;padding:6px 12px;color:#70f4d8;border-color:#377777;background:#0f3845}
+#modal-api-map #btn-apimap-close{margin-left:0}
+#api46{width:min(478px,96vw);max-height:95dvh;border:1px solid #467388;border-radius:20px;margin:auto;padding:20px;background:#102739;color:#eff9ff;overflow:auto;box-shadow:0 24px 80px #0007}
+#api46::backdrop{background:#04121ebe;backdrop-filter:blur(4px)}
+#api46 h2{font-size:20px;letter-spacing:-.05em}#api46 header,#api46 dl>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#api46 dl>div{border-bottom:1px solid #224259;padding:9px 0;font-size:13px}#api46 dd{color:#8cead8;text-align:right}#api46 dt{flex-shrink:0}
+#api46 nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+#modal-api-map #api46 [aria-pressed=true]{background:#69e0ca;color:#052b35}
+#api46 p{font-size:12px;line-height:1.55;color:#c6dce4;margin-top:12px;word-break:keep-all}
+#modal-api-map #api46-back{margin-top:15px;background:#ffda7a;color:#132f3f;width:100%}
+#credit46{position:fixed;pointer-events:none;left:50%;bottom:5px;transform:translateX(-50%);z-index:22;background:#031626d9;padding:2px 7px;border-radius:6px;color:white;font-size:10px;white-space:nowrap}
+@media(max-width:690px){#modal-api-map .m44-head svg{display:none}#modal-api-map #api46-open,#modal-api-map #btn-apimap-close{font-size:12px;padding:4px 7px}#modal-api-map .m44-head h2{font-size:14px;margin:0}#api46{padding:14px}}
+</style>
+<dialog id="api46" aria-labelledby="apiname46">
+<header><h2 id="apiname46">비행 지도와 연결 상태</h2><button id="api46-close" aria-label="탐사 지도로 돌아가기">닫기</button></header>
+<nav><button data-ground="vw">브이월드 실사</button><button data-ground="sat">위성 비행</button><button data-ground="topo">지형도 비행</button><button data-ground="base">내장 지형</button></nav>
+<dl aria-live="polite"><div><dt><button id="border46" aria-pressed="false">시군구 경계</button></dt><dd id="src46-wms"></dd></div><div><dt>브이월드</dt><dd id="src46-vw"></dd></div><div><dt>AWS 표고</dt><dd id="src46-dem"></dd></div><div><dt>Esri 지도</dt><dd id="src46-esri"></dd></div><div><dt>OSM 건물·도로</dt><dd id="src46-osm"></dd></div><div><dt>위키백과</dt><dd id="src46-wiki"></dd></div><div><dt>현재 날씨</dt><dd id="src46-wx"></dd></div></dl>
+<p>시군구 경계는 평면 지도에 표시돼요. 위성·지형도 비행에서는 기체 주변의 땅에 사진이나 지도를 입혀요. 건물 높이는 자료가 없으면 추정해요. 연결이 끊기면 내장 지형으로 탐사할 수 있어요.</p>
+<p>Esri 및 기여자 · Mapzen / AWS<br> <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> · <a style="text-decoration:underline;display:inline-flex;min-height:44px;align-items:center" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></p>
+<button id="api46-back">비행 화면으로</button></dialog>
+
   <div class="m44-tools">
    <div class="m44-layers" role="group" aria-label="배경 지도">
     <button class="apimap-layer-btn" data-apilayer="radar" aria-pressed="true">지형</button><button class="apimap-layer-btn" data-apilayer="sat">위성</button><button class="apimap-layer-btn" data-apilayer="topo">등고선</button><button class="apimap-layer-btn" data-apilayer="ocean">해양</button>
@@ -2160,7 +2187,7 @@ body.tod-night #vworld-atmo-grade {
           <span class="font-bold text-emerald-200">한반도 탐사 지도 · 공개판</span>
         </div>
         <p class="text-[12px] text-slate-200 leading-relaxed">지형과 학교 검색은 바로 사용할 수 있어요. 위성·등고선·해양 지도와 날씨는 인터넷에 연결하면 볼 수 있어요.</p>
-        <p class="text-[12px] text-slate-200 leading-relaxed">브이월드 실사 3D와 일반 주소 검색에는 이 주소에 등록된 인증키가 필요해요. 공용 기기에는 개인 키를 저장하지 마세요.</p>
+        <p class="text-[12px] text-slate-200 leading-relaxed">GitHub 공개 주소에서는 등록된 브이월드 키로 연결해요. 공용 기기에 개인 키를 저장하지 마세요.</p>
       </div>
 
       <div id="vw-diag-box" class="rounded-xl p-3 bg-slate-900/85 border border-sky-400/30 space-y-1.5 text-[11.5px]">
@@ -4716,6 +4743,8 @@ function lookPastRidge44(look,dt,scale,cine){
       }
 
       function sampleElevAtWorld(wx, wz) {
+
+const h46=liveGround46(wx,wz);if(h46!==null)return h46;
         const patch44=state.realDemActive?null:islandAt44(wx,wz);
         if(patch44)return ground44(patch44,wx,wz);
         const u = Math.max(0, Math.min(1, wx / WORLD_SIZE + 0.5));
@@ -4726,6 +4755,9 @@ function lookPastRidge44(look,dt,scale,cine){
       }
 
       function sampleElevBilinear(wx, wz) {
+
+return liveGround46(wx,wz)??sampleBase46(wx,wz)}
+function sampleBase46(wx,wz){
         const patch44=state.realDemActive?null:islandAt44(wx,wz);
         if(patch44)return ground44(patch44,wx,wz);
         const u = Math.max(0, Math.min(0.9999, wx / WORLD_SIZE + 0.5)) * MESH_SEG;
@@ -5020,6 +5052,8 @@ function lookPastRidge44(look,dt,scale,cine){
 
       const terrainMat = new THREE.ShaderMaterial({
         uniforms: {
+
+uCut46:{value:new THREE.Vector4(0,0,-1,-1)},
           uElevTex: { value: elevDataTex },
           uRiverTex: { value: riverMaskTex },
           uSatTex: { value: satTex },
@@ -5047,6 +5081,8 @@ function lookPastRidge44(look,dt,scale,cine){
           }
         `,
         fragmentShader: `
+
+uniform vec4 uCut46;
           varying vec2 vUv; varying vec3 vWorldPos; varying vec3 vNormalW;
           uniform sampler2D uElevTex; uniform sampler2D uRiverTex; uniform sampler2D uSatTex; uniform sampler2D uVillageTex; uniform float uVillageVis; uniform sampler2D uDetailTex; uniform vec4 uDetailRect;
           uniform vec3 uSunDir; uniform vec3 uKeyDir; uniform float uTime; uniform float uMode; uniform float uSeaLevel; uniform float uHintPulse; uniform float uDayPhase; uniform float uSeason;
@@ -5102,6 +5138,8 @@ function lookPastRidge44(look,dt,scale,cine){
           }
 
           void main() {
+
+if(all(greaterThanEqual(vWorldPos.xz,uCut46.xy))&&all(lessThanEqual(vWorldPos.xz,uCut46.zw)))discard;
             vec2 dUV = vec2(vUv.x, 1.0 - vUv.y);
             vec4 enc = texture2D(uElevTex, dUV);
             float rawElev = ((enc.r * 255.0 * 256.0 + enc.g * 255.0) * 0.1) - 1000.0;
@@ -11300,7 +11338,7 @@ function lookPastRidge44(look,dt,scale,cine){
         villageLandGroup.scale.y = state.exaggeration;
         // 브이월드 실사 3D 부팅 예정 환경(github.io / pages.dev)이거나 실사 오버레이 가동 중에는 배경 Three.js 50개 청크 선행 빌드를 생략하여 부팅 렉 100% 차단!
         const vwBootPending = !!(window.__VWORLD_BOOT && window.__VWORLD_BOOT.scriptInjected && !window.__VWORLD_BOOT.failed);
-        if (state.realDemActive || window.__vworldOverlayActive || vwBootPending) return;
+        if (patch46 || state.realDemActive || window.__vworldOverlayActive || vwBootPending) return;
 
         // 내장 3D 모드 초기 부팅: 시작 위치(대구) 바로 앞 핵심 6개 청크만 즉시 빌드(~0.25초)하고 나머지는 프레임 분할 스트리머가 무렉 로딩!
         const byChunk = new Map();
@@ -11353,7 +11391,7 @@ function lookPastRidge44(look,dt,scale,cine){
 
       let livePatchReqId = 0;
       function paintHighResZoomPatch(focusX, focusZ, patchSpan, zoomZ) {
-        if (state.liteMode || state.realDemActive || window.__vworldOverlayActive || zoomZ < 11) {
+        if (patch46 || state.liteMode || state.realDemActive || window.__vworldOverlayActive || zoomZ < 11) {
           terrainMat.uniforms.uDetailRect.value.set(focusX, focusZ, patchSpan, 0.0);
           return;
         }
@@ -17324,6 +17362,8 @@ if (v37) v37.capture(hitMission);
       }
 
       function setSeaLevel(val) {
+
+if(val!==0&&patch46)api46.choose("base");
         state.seaLevelM = val;
         document.getElementById('rng-sealevel').value = val;
         const tag = val < 0 ? `${val}m (빙하기 노출)` : (val > 0 ? `+${val}m (해수면 상승)` : '0m (현재)');
@@ -17344,28 +17384,8 @@ if (v37) v37.capture(hitMission);
       });
 
       state.liveMapSkin = 'imagery';
-      document.getElementById('btn-load-real-dem').addEventListener('click', function () {
-        state.liveMapSkin = 'imagery';
-        setTerrainMode(0);
-        villageRootGroup.visible = state.villagesOn;
-        const curLL = wToLL(flight.x, flight.z);
-        document.getElementById('inp-dem-lat').value = curLL.lat.toFixed(2);
-        document.getElementById('inp-dem-lon').value = curLL.lon.toFixed(2);
-        scheduleDynamicSourceReload(true);
-        document.getElementById('dem-status').textContent = `현재: 한반도 전역 실측 DEM + Esri 위성지도·3D 도시 동시 표시`;
-        showToast('실측 DEM 지형 위에 실제 위성지도와 3D 도시를 함께 투영합니다.');
-      });
-      document.getElementById('btn-load-topo-dem').addEventListener('click', function () {
-        state.liveMapSkin = 'topo';
-        setTerrainMode(0);
-        villageRootGroup.visible = state.villagesOn;
-        const curLL = wToLL(flight.x, flight.z);
-        document.getElementById('inp-dem-lat').value = curLL.lat.toFixed(2);
-        document.getElementById('inp-dem-lon').value = curLL.lon.toFixed(2);
-        scheduleDynamicSourceReload(true);
-        document.getElementById('dem-status').textContent = `현재: 한반도 전역 실측 DEM + Esri 실제 지형지도(World Topo)·3D 도시 표시`;
-        showToast('실측 DEM 지형 위에 실제 도로·하천 지형지도(World Topo)와 3D 도시를 함께 표시합니다.');
-      });
+document.getElementById('btn-load-real-dem').onclick=()=>api46.choose('sat');
+document.getElementById('btn-load-topo-dem').onclick=()=>api46.choose('topo');
 
       let seaSeqInterval = null;
       document.getElementById('btn-sea-seq').addEventListener('click', function (e) {
@@ -17393,6 +17413,8 @@ if (v37) v37.capture(hitMission);
         }, 2100);
       });
       document.getElementById('btn-restore-hero-terrain').addEventListener('click', function () {
+
+api46.choose('base');
         if (realOsmBldgGroup) { scene.remove(realOsmBldgGroup); disposeChunkGroup(realOsmBldgGroup); realOsmBldgGroup = null; }
         buildHeroTaebaekTerrain();
         villageRootGroup.visible = state.villagesOn;
@@ -21377,6 +21399,303 @@ if (!v37Painted) { v37Painted=true; performance.mark('audit:shaders'); requestAn
       window.__vworldEngine = vworldEngine;
       window.__vworldOverlayActive = false;
 
+
+// A bounded Web Mercator window, independent of the national elevation grid.
+var patch46;
+function liveGround46(x,z){
+ const p=patch46;
+ if(!p||x<p.x||x>p.x2||z<p.z||z>p.z2)return null;
+ return ground44(p,x,z)
+}
+const api46=(()=>{
+ const $=id=>document.getElementById(id),dlg=$('api46'),D=Math.PI/180;
+ const statuses={vw:'시작 대기',wms:'꺼짐',dem:'내장 표고',esri:'지도에서 선택',osm:'위성·지형도 선택 시 조회',wiki:'자유 발굴 후 조회',wx:'지도에서 조회'};
+ let mode='base',token=0,ctrl=null,pending=null,next=0,lastOSM=0,touched=false;
+ const cached=new Map(),features=new Map();
+ function say(k,msg){
+  statuses[k]=msg;const node=$('src46-'+k);if(node&&node.textContent!==msg)node.textContent=msg
+ }
+ function reflect(){
+  for(const [k,v] of Object.entries(statuses))say(k,v);
+  const vw=window.__VWORLD_BOOT;
+  say('vw',window.__vworldOverlayActive?('실사 3D · WFS '+(vworldEngine.wfsTotalBuildings||0)+'동'):window.__vworldEngine?.initialized?'인증 완료 · 대기':!navigator.onLine?'오프라인':vw.failed?'연결 실패 · 내장 지형':vw.scriptInjected?'불러오는 중':'인증 설정 필요');
+  dlg.querySelectorAll('[data-ground]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ground===mode)));
+  $('border46').setAttribute('aria-pressed',String(vworldEngine.wmsOn));
+  const label={base:'내장',sat:'위성',topo:'지형도',vw:'브이월드'}[mode];
+  $('api46-open').textContent='비행 지도 · '+label;
+  $('dem-status').textContent=label+' · '+statuses.dem+' · '+statuses.osm;
+  $('credit46').hidden=!patch46;
+ }
+ function onVw(active){
+  if(active){release();mode='vw'}
+  else if(mode==='vw')mode='base';
+  reflect()
+ }
+ function clearMesh(){
+  const p=patch46;if(!p)return;patch46=null;
+  terrainMat.uniforms.uCut46.value.set(0,0,-1,-1);
+  scene.remove(p.root);p.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});
+  if(!window.__vworldOverlayActive)villageRootGroup.visible=!!state.villagesOn;
+  $('credit46').hidden=true;
+ }
+ function release(){
+  token++;ctrl?.abort();pending=null;clearMesh();next=0;
+  say('dem','내장 표고');say('osm','위성·지형도 선택 시 조회');say('esri','지도에서 선택')
+ }
+ function choose(m){
+  touched=true;
+  if(m==='vw'&&!vworldEngine.initialized){
+   if(!navigator.onLine){say('vw','오프라인 · 내장 지형');return}
+   if(window.__VWORLD_BOOT.failed||!window.__VWORLD_BOOT.scriptInjected){
+    if(window.__VWORLD_BOOT.key){location.reload();return}
+    dlg.close();$('btn-apimap-open-vworld').click();return
+   }
+   touched=false;say('vw','초기화 중 · 잠시 기다려 주세요');return
+  }
+  release();
+  if(!!window.__vworldOverlayActive!==(m==='vw'))applyVWorldOverlayVisibility(m==='vw');
+  mode=m;
+  if(['sat','topo'].includes(mode)){setTerrainMode(0);state.liveMapSkin=m==='topo'?'topo':'imagery';tick()}
+  reflect()
+ }
+ function remember(cache,k,v,n){if(cache.size>=n)cache.delete(cache.keys().next().value);cache.set(k,v);return v}
+ async function request(url,signal,ms){
+  const c=new AbortController(),stop=()=>c.abort(),id=setTimeout(stop,ms);
+  if(signal.aborted)stop();
+  signal.addEventListener('abort',stop,{once:true});
+  try{const r=await fetch(url,{signal:c.signal,credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);return await r.blob()}
+  finally{clearTimeout(id);signal.removeEventListener('abort',stop)}
+ }
+ async function raster(url,signal){
+  if(cached.has(url))return cached.get(url);
+  const bm=await createImageBitmap(await request(url,signal,7600),{colorSpaceConversion:'none'});
+  if(bm.width!==256||bm.height!==256){bm.close();throw Error('tile')}
+  const c=document.createElement('canvas');c.width=c.height=256;
+  c.getContext('2d').drawImage(bm,0,0);bm.close();return remember(cached,url,c,42)
+ }
+ const lon=x=>x/8192*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-y/4096)))/D;
+ async function sheets(cx,cy,skin,signal){
+  const x0=(Math.floor(lon2tileFloat(cx,11))-1)*4,y0=(Math.floor(lat2tileFloat(cy,11))-1)*4;
+  const tex=document.createElement('canvas');tex.width=tex.height=1536;
+  const ctx=tex.getContext('2d'),dem=new Map(),jobs=[];
+  const kind=skin==='sat'?'World_Imagery':'World_Topo_Map';
+  const skinAt=(x,y,z)=>'https://server.arcgisonline.com/ArcGIS/rest/services/'+kind+'/MapServer/tile/'+z+'/'+y+'/'+x;
+  for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+   const x=x0/4+i,y=y0/4+j,k=x+'/'+y;
+   jobs.push(async()=>{const c=await raster('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/'+k+'.png',signal);
+    dem.set(k,c.getContext('2d').getImageData(0,0,256,256).data)});
+   jobs.push(async()=>ctx.drawImage(await raster(skinAt(x,y,11),signal),512*i,512*j,512,512))
+  }
+  await Promise.all(Array.from({length:6},async()=>{while(jobs.length&&!signal.aborted)await jobs.shift()()}));
+  if(signal.aborted)throw Error();
+  const nearX=Math.round(lon2tileFloat(cx,13))-1,nearY=Math.round(lat2tileFloat(cy,13))-1;
+  await Promise.allSettled([0,1,2,3].map(async idx=>{
+   const x=nearX+idx%2,y=nearY+(idx>>1);
+   const tile=await raster(skinAt(x,y,13),signal);ctx.drawImage(tile,(x-x0)*128,(y-y0)*128,128,128)
+  }));
+  const west=lon(x0),east=lon(x0+12),north=lat(y0),south=lat(y0+12);
+  function height(u,v){
+   const a=(x0+Math.min(11.999999,12*u))/4,b=(y0+Math.min(11.999999,12*v))/4;
+   const data=dem.get(Math.floor(a)+'/'+Math.floor(b)),i=4*((Math.floor(b*256)%256)*256+Math.floor(a*256)%256);
+   return data[i]*256+data[i+1]+data[i+2]/256-32768
+  }
+  return {tex,ctx,height,west,east,north,south,x0,y0,demCount:dem.size}
+ }
+ function build(t,lat0,lon0){
+  const {wx:x,wz:z}=llToW(t.north,t.west),{wx:x2,wz:z2}=llToW(t.south,t.east),w=256;
+  const geo=new THREE.PlaneGeometry(1,1,w,w),pos=geo.attributes.position,uv=geo.attributes.uv,e=new Float32Array(pos.count);
+  const root=new THREE.Group(),p={x,z,x2,z2,w,h:w,e,dx:(x2-x)/w,dz:(z2-z)/w,root,lat0,lon0,skin:mode,demCount:t.demCount,roads:0,buildings:0};
+  let land=0;
+  for(let j=0;j<=w;j++){
+   const wz=z+p.dz*j,v=Math.max(0,Math.min(1,(lat2tileFloat(t.north+(t.south-t.north)*j/w,13)-t.y0)/12));
+   for(let i=0;i<=w;i++){
+    const k=j*(w+1)+i,wx=x+p.dx*i,u=i/w,raw=t.height(u,v),native=sampleBase46(wx,wz),island=islandAt44(wx,wz);
+    const edge=Math.min(1,i/24,j/24,(w-i)/24,(w-j)/24);
+    const valid=raw>0&&raw<3000&&!island;
+    if(valid)land++;
+    e[k]=valid?native+((raw<=90?raw:90+(toNatural3DRelief(raw)-90)*.51)-native)*edge:native;
+    pos.setXYZ(k,wx,e[k]>0?e[k]*.01:e[k]*.003,wz);uv.setXY(k,u,1-v)
+   }
+  }
+  const saved=e.slice();
+  for(let j=1;j<w;j++)for(let i=1;i<w;i++){
+   const k=j*(w+1)+i;
+   if(e[k]<=0||islandAt44(x+p.dx*i,z+p.dz*j))continue;
+   e[k]=.5*saved[k]+.125*(saved[k-1]+saved[k+1]+saved[k-w-1]+saved[k+w+1]);
+   pos.setY(k,Math.max(0,e[k])*.01)
+  }
+  geo.computeVertexNormals();geo.computeBoundingSphere();
+  const texture=new THREE.CanvasTexture(t.tex);texture.anisotropy=2;texture.encoding=THREE.LinearEncoding;
+  const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));
+  root.add(mesh);root.scale.y=state.exaggeration;p.mesh=mesh;p.demVertices=land;
+  clearMesh();patch46=p;scene.add(root);terrainMat.uniforms.uCut46.value.set(x,z,x2,z2);
+  villageRootGroup.visible=false;
+  say('dem',land?'AWS · '+t.demCount+'개 타일 반영':'AWS 수신 · 섬과 해안은 내장 표고');
+  say('esri',(mode==='sat'?'위성':'지형도')+' · 비행 지면 적용');
+  return p
+ }
+
+ function paint(p,t,ways){
+  const ctx=t.ctx,verts=[],col=[],vec=THREE.Vector2;
+  const inside=(x,z)=>x>p.x&&x<p.x2&&z>p.z&&z<p.z2;
+  for(const way of ways){
+   const points=way.geometry,tag=way.tags;
+   if(!tag||!points||points.length<2||points.length>600||points.some(q=>!q||!Number.isFinite(q.lat+q.lon)))continue;
+   if(tag.highway){
+    ctx.beginPath();
+    for(const q of points)ctx.lineTo((lon2tileFloat(q.lon,13)-t.x0)*128,(lat2tileFloat(q.lat,13)-t.y0)*128);
+    ctx.lineJoin='round';ctx.lineWidth=/^(trunk|primary|secondary|motorway)/.test(tag.highway)?2.3:1.15;
+    ctx.strokeStyle='rgba(255,216,123,.84)';ctx.stroke();p.roads++
+   }
+   if(!tag.building||points.length<4||p.buildings>=450)continue;
+   const ring=points.slice(0,-1).map(q=>{const {wx,wz}=llToW(q.lat,q.lon);return new vec(wx,wz)});
+   if(!ring.every(v=>inside(v.x,v.y)))continue;
+   const ys=ring.map(v=>ground44(p,v.x,v.y)*.01);
+   if(Math.min(...ys)<=0)continue;
+   const levels=parseFloat(tag['building:levels']),height=parseFloat(tag.height);
+   const roof=Math.max(...ys)+Math.min(160,Math.max(3,height||levels*3.2||7))*.00081;
+   const tri=(a,b,c,k)=>{verts.push(...a,...b,...c);for(let i=0;i<3;i++)col.push(.96*k,.9*k,.75*k)};
+   const top=ring.map(v=>[v.x,roof,v.y]),bottom=ring.map((v,i)=>[v.x,ys[i]-.002,v.y]);
+   const faces=THREE.ShapeUtils.triangulateShape(ring,[]);
+   for(const [a,b,c] of faces)tri(top[a],top[b],top[c],1);
+   for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length,k=.5+.23*Math.abs(ring[j].x-ring[i].x)/Math.max(.00001,ring[j].distanceTo(ring[i]));
+    tri(bottom[i],top[i],top[j],k);tri(top[j],bottom[i],bottom[j],k)}
+   p.buildings++
+  }
+  p.mesh.material.map.needsUpdate=true;
+  if(verts.length){
+   const g=new THREE.BufferGeometry();
+   g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+   p.root.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})))
+  }
+ }
+// Minimal MVT decoder. Accept only linework and outer rings, never execute tile properties.
+ let template;
+ function decodeTile(buf,tx,ty){
+  const bytes=new Uint8Array(buf),td=new TextDecoder(),ways=[];
+  let i=0;
+  function num(){let n=0;for(let b=0;b<70;b+=7){if(i>=bytes.length)throw Error();const v=bytes[i++];n+=(v&127)*2**b;if(v<128)return n}throw Error()}
+  function fields(end,cb){
+   while(i<end){
+    const tag=num(),type=tag&7,key=tag>>3;
+    if(type===0)cb(key,num(),0);
+    else {const len=type===2?num():type===1?8:type===5?4:-1,last=i+len;if(len<0||last>end)throw Error();cb(key,i,last);i=last}
+   }
+  }
+  function geometry(pos,end,building,extent){
+   i=pos;let x=0,y=0,line=[];
+   function add(){
+    if(line.length<2||ways.length>2400)return;
+    if(building){
+     if(line.length<3)return;
+     let area=0;for(let j=0;j<line.length;j++){const a=line[j],b=line[(j+1)%line.length];area+=(a.x-b.x)*(a.y+b.y)}
+     if(area<=0)return;line.push(line[0])
+    }
+    ways.push({geometry:line,tags:building?{building:true}:{highway:true}})
+   }
+   function delta(){const v=num();return (v>>>1)^-(v&1)}
+   while(i<end){
+    let cmd=num(),n=cmd>>>3;cmd&=7;
+    if(cmd===7){add();line=[];continue}
+    if((cmd!==1&&cmd!==2)||n>65536)throw Error();
+    while(n--){if(cmd===1){add();line=[]}
+     x+=delta();y+=delta();
+     line.push({x,y,lon:lon((tx+x/extent)/2),lat:lat((ty+y/extent)/2)})
+    }
+   }
+   if(!building)add()
+  }
+  fields(bytes.length,(f,start,end)=>{
+   if(f!==3||!end)return;
+   let name='',extent=4096;const feats=[];
+   fields(end,(k,v,last)=>{if(k===1)name=td.decode(bytes.subarray(v,last));if(k===2)feats.push([v,last]);if(k===5)extent=v});
+   if(name!=='building'&&name!=='transportation')return;
+   for(const [a,b]of feats){i=a;let typ=0;fields(b,(k,v,last)=>{if(k===3)typ=v;if(k===4&&typ===(name==='building'?3:2))geometry(v,last,typ===3,extent)})}
+  });
+  return ways
+ }
+ async function vectorTile(a,b,signal){
+  if(!template){
+   const meta=JSON.parse(await (await request('https://tiles.openfreemap.org/planet',signal,8500)).text());
+   const url=meta.tiles[0];if(!url.startsWith('https://tiles.openfreemap.org/planet/'))throw Error();
+   template=url
+  }
+  const x=Math.floor(lon2tileFloat(b,14)),y=Math.floor(lat2tileFloat(a,14));
+  const url=template.replace('{z}',14).replace('{x}',x).replace('{y}',y);
+  const tile=await request(url,signal,9500);
+  return decodeTile(await tile.arrayBuffer(),x,y)
+ }
+ async function vectors(p,t,signal){
+  const a=+p.lat0.toFixed(3),b=+p.lon0.toFixed(3),key=a+','+b;
+  const bbox=[a-.005,b-.006,a+.005,b+.006].map(v=>v.toFixed(3)).join(',');
+  const q='[out:json][timeout:10];(way["building"]('+bbox+');way["highway"]('+bbox+'););out geom 800;';
+  let ways=features.get(key);
+  if(!ways){
+   const allow=Date.now()>lastOSM+60000;if(allow)lastOSM=Date.now();say('osm','건물·도로 조회 중');
+   if(allow)for(const host of ['overpass-api.de']){
+    try{
+     const res=await request('https://'+host+'/api/interpreter?data='+encodeURIComponent(q),signal,6500);
+     const j=JSON.parse(await res.text());
+     if(!Array.isArray(j.elements)||j.remark)throw Error();
+     ways=remember(features,key,j.elements,5);break
+    }catch{if(signal.aborted)return}
+   }
+  }
+  if(!ways&&!signal.aborted){
+   say('osm','대체 벡터 지도 조회 중');
+   try{ways=await vectorTile(a,b,signal);ways.source='OpenFreeMap';remember(features,key,ways,5)}catch{}
+  }
+  if(signal.aborted||patch46!==p)return;
+  if(!ways){say('osm','응답 없음 · 지형만 표시');return}
+  paint(p,t,ways);p.source=ways.source||'Overpass';say('osm',p.source+' · 건물 '+p.buildings+'동 · 도로 '+p.roads+'구간');reflect()
+ }
+ function tick(){
+  if(mode==='base'||mode==='vw'||!navigator.onLine||window.__vworldOverlayActive||document.hidden)return;
+  const ll=wToLL(flight.x,flight.z),now=Date.now();
+  if(patch46){
+   const p=patch46;p.root.scale.y=state.exaggeration;villageRootGroup.visible=false;
+   if(flight.x<p.x||flight.x>p.x2||flight.z<p.z||flight.z>p.z2){clearMesh();next=0}
+   else if(haversineKm(ll.lat,ll.lon,p.lat0,p.lon0)<1.65)return
+  }
+  if(pending&&haversineKm(ll.lat,ll.lon,pending.lat,pending.lon)<1.8)return;
+  if(now<next)return;
+  next=now+5000;ctrl?.abort();ctrl=new AbortController();pending=ll;
+  const seq=++token,signal=ctrl.signal; say('dem','주변 표고 수신 중');say('esri','비행 지면 수신 중');
+  sheets(ll.lon,ll.lat,mode,signal).then(t=>{
+   if(seq!==token)return;
+   const here=wToLL(flight.x,flight.z);
+   if(haversineKm(ll.lat,ll.lon,here.lat,here.lon)>1.9){next=0;return}
+   const p=build(t,ll.lat,ll.lon);reflect();
+   vectors(p,t,signal).catch(()=>{if(seq===token)say('osm','자료 없음 · 지형만 표시')})
+  }).catch(()=>{if(seq!==token)return;ctrl.abort();clearMesh();say('dem','내장 표고로 전환');say('esri','수신 실패 · 자동 재시도');say('osm','지형 대기');next=Date.now()+45000;reflect()})
+  .finally(()=>{if(seq===token)pending=null})
+ }
+ let badGlobe=0;
+ function watchGlobe(){
+  if(!window.__vworldOverlayActive){badGlobe=0;return}
+  const v=vworldEngine.viewer,canvas=v?.scene?.canvas;
+  if(!v||!canvas||v.isDestroyed?.()||v.scene?.isDestroyed?.()||v.scene?.context?._gl?.isContextLost?.())badGlobe++;
+  else badGlobe=0;
+  if(badGlobe>=3){drop();showToast('실사 지도 표시가 멈춰 내장 지형으로 돌아왔어요.')}
+ }
+ function drop(){
+  if(mode==='vw')applyVWorldOverlayVisibility(false);
+  release();say('esri','내장 지형 사용');reflect()
+ }
+ window.addEventListener('offline',drop);window.addEventListener('online',tick);
+ $('border46').onclick=()=>{toggleVWorldWmsBoundary(!vworldEngine.wmsOn);reflect();dlg.close()};
+ $('api46-open').onclick=()=>{reflect();dlg.showModal()};
+ $('api46-close').onclick=()=>dlg.close();
+ $('api46-back').onclick=()=>{dlg.close();window.__closeApiTacticalMap()};
+ dlg.querySelectorAll('[data-ground]').forEach(b=>b.onclick=()=>choose(b.dataset.ground));
+ setInterval(()=>{watchGlobe();tick();if(dlg.open)reflect()},1500);
+ window.flightNetwork46={snapshot:()=>({mode,overlay:!!window.__vworldOverlayActive,states:{...statuses},patch:patch46?{source:patch46.source,tiles:patch46.demCount,vertices:patch46.demVertices,skin:patch46.skin,buildings:patch46.buildings,roads:patch46.roads,attached:patch46.root.parent===scene}:null})};
+ reflect();
+ return {tick,choose,say,reflect,onVw,allow:()=>!touched&&navigator.onLine}
+})();
+
+
+
       function getCleanOriginInfo() {
         const proto = window.location.protocol || '';
         const origin = window.location.origin || '';
@@ -21427,6 +21746,8 @@ if (!v37Painted) { v37Painted=true; performance.mark('audit:shaders'); requestAn
           syncCityLandmarkVisibility();
           scheduleDynamicSourceReload(true);
         }
+
+api46.onVw(!!active);
         syncVWorldStatusBadges();
       }
 
@@ -21482,7 +21803,7 @@ if (!v37Painted) { v37Painted=true; performance.mark('audit:shaders'); requestAn
             : '전 지역 WFS 3D 입체건물 자동 보강이 꺼져 있습니다.';
         }
         if (pBtn) pBtn.innerHTML = '🏷️ 지명·도로명: <b class="' + (vworldEngine.poiOn ? 'text-emerald-300' : 'text-slate-400') + '">' + (vworldEngine.poiOn ? 'ON' : 'OFF') + '</b>';
-        if (wBtn) wBtn.innerHTML = '📐 시군구 경계(WMS): <b class="' + (vworldEngine.wmsOn ? 'text-emerald-300' : 'text-slate-400') + '">' + (vworldEngine.wmsOn ? 'ON' : 'OFF') + '</b>';
+        if (wBtn) wBtn.innerHTML = '📐 탐사 지도 경계: <b class="' + (vworldEngine.wmsOn ? 'text-emerald-300' : 'text-slate-400') + '">' + (vworldEngine.wmsOn ? 'ON' : 'OFF') + '</b>';
         if (mBtn) mBtn.innerHTML = '🎮 조작: <b class="text-amber-300">' + (vworldEngine.freeMouse ? '마우스 직접 탐색' : '항공기 비행') + '</b>';
 
         const hbBtn = document.getElementById('btn-hud-bldg-quick');
@@ -21528,44 +21849,10 @@ if (!v37Painted) { v37Painted=true; performance.mark('audit:shaders'); requestAn
         }
       }
 
-      function toggleVWorldWmsBoundary(enable) {
-        vworldEngine.wmsOn = !!enable;
-        if (!vworldEngine.initialized || !window.vw) {
-          syncVWorldStatusBadges();
-          return;
-        }
-        try {
-          const key = (window.__VWORLD_BOOT && window.__VWORLD_BOOT.key) || '';
-          if (vworldEngine.wmsOn && !vworldEngine.wmsLayerRef && key) {
-            if (vw.Layers && vw.source && vw.source.TileWMS && vw.layer && vw.layer.Tile) {
-              const wmsGroup = new vw.Layers();
-              const wmsSrc = new vw.source.TileWMS();
-              wmsSrc.setUrl('https://api.vworld.kr/req/wms?Key=' + encodeURIComponent(key) + '&');
-              wmsSrc.setParams('tilesize=256');
-              wmsSrc.setLayers('lt_c_adsigg');
-              wmsSrc.setStyles('lt_c_adsigg');
-              wmsSrc.setFormat('image/png');
-              const wmsTile = new vw.layer.Tile(wmsSrc);
-              wmsGroup.add(wmsTile);
-              vworldEngine.wmsLayerRef = wmsTile;
-            } else if (vworldEngine.viewer && window.Cesium && Cesium.WebMapServiceImageryProvider) {
-              const prov = new Cesium.WebMapServiceImageryProvider({
-                url: 'https://api.vworld.kr/req/wms',
-                layers: 'lt_c_adsigg',
-                parameters: { transparent: 'true', format: 'image/png', Key: key }
-              });
-              vworldEngine.wmsLayerRef = vworldEngine.viewer.imageryLayers.addImageryProvider(prov);
-            }
-          } else if (vworldEngine.wmsLayerRef) {
-            if (typeof vworldEngine.wmsLayerRef.show === 'function' && typeof vworldEngine.wmsLayerRef.hide === 'function') {
-              vworldEngine.wmsOn ? vworldEngine.wmsLayerRef.show() : vworldEngine.wmsLayerRef.hide();
-            } else if ('show' in vworldEngine.wmsLayerRef) {
-              vworldEngine.wmsLayerRef.show = vworldEngine.wmsOn;
-            }
-          }
-        } catch (e) {}
-        syncVWorldStatusBadges();
-      }
+function toggleVWorldWmsBoundary(enable){
+ vworldEngine.wmsOn=!!enable;
+ syncVWorldStatusBadges();window.dispatchEvent(new Event('flight-boundary'))
+}
 
       function bootVWorld3DEngineIfLoaded() {
         if (vworldEngine.initialized) return true;
@@ -21596,7 +21883,7 @@ if (!v37Painted) { v37Painted=true; performance.mark('audit:shaders'); requestAn
             setVWorldLayerVisibility(['poi_base', 'poi_road', 'poi_bound'], vworldEngine.poiOn);
             setTimeout(function () { activateAllVWorld3DBuildingLayers(vworldEngine.bldgOn); scheduleWfsRuralBuildingStream(true); }, 700);
             setTimeout(function () { activateAllVWorld3DBuildingLayers(vworldEngine.bldgOn); }, 2200);
-            applyVWorldOverlayVisibility(true);
+applyVWorldOverlayVisibility(api46.allow());
 
             // 기체 바로 아래 실제 도로·지붕 위에 10.5m×7.5m 실측 그림자 타원을 투영하여 실제 건물 대비 기체 크기와 높이를 직관적으로 표시!
             try {
@@ -22651,7 +22938,7 @@ if (!v37Painted) { v37Painted=true; performance.mark('audit:shaders'); requestAn
           if (inpKey && !inpKey.value) {
             let k = (window.__VWORLD_BOOT && window.__VWORLD_BOOT.key) || '';
             if (!k) { try { k = localStorage.getItem('changyong_vworld_api_key_v1') || ''; } catch (e) {} }
-            inpKey.value = k;
+            inpKey.value = window.__VWORLD_BOOT?.source==='preset'?'':k;
           }
           if (inpDom && !inpDom.value) {
             let d = (window.__VWORLD_BOOT && window.__VWORLD_BOOT.domain) || '';
@@ -22806,7 +23093,7 @@ if (!v37Painted) { v37Painted=true; performance.mark('audit:shaders'); requestAn
         if (wmsBtn) {
           wmsBtn.addEventListener('click', function () {
             toggleVWorldWmsBoundary(!vworldEngine.wmsOn);
-            showToast('브이월드 시군구 행정경계 WMS 레이어: ' + (vworldEngine.wmsOn ? 'ON' : 'OFF'));
+showToast(vworldEngine.wmsOn?'탐사 지도에서 시군구 경계를 확인하세요.':'시군구 경계를 껐어요.');
           });
         }
 
@@ -23397,7 +23684,7 @@ async function runKoreaAnywhereSearchUI(rawQuery,containerEl,autoFlyFirst){
             lat: 36.46333, lon: 127.12694, radiusKm: 4.5,
             artifactName: '무령왕 금제 관꾸미개',
             artifactKind: 'baekje_diadem',
-            wikiDoc: '공주_공산성',
+            wikiDoc: '무령왕릉',
             stratumLabel: '백제 웅진기 송산리 벽돌무덤(무령왕릉) 연도 및 묘실 층',
             stratumTint: ['#5a4638', '#735844', '#475569'],
             goggleFortName: '[백제 웅진도성] 공산성(둘레 2,660m) & 무령왕릉',
@@ -24889,67 +25176,45 @@ if (wbStory && (!wbDraft.subGateOpened || !wbDraft.q1Solved || !v37.allowed(wbSi
 
         // 무인증 실시간 문화유산 실사·요약 API 조회 (오프라인 시 내장 도감으로 즉시 안전 폴백)
         const _wikiHeritageCache = {};
-        function fetchKeylessHeritageSummary(site) {
-document.querySelector('#wb-done-live-photo-wrap .v37-plate')?.remove();document.getElementById('v37-restored')?.remove();
-          const photoEl = document.getElementById('wb-done-live-photo');
-          const fbEl = document.getElementById('wb-done-live-fallback');
-          const badgeEl = document.getElementById('wb-done-api-badge');
-          const capEl = document.getElementById('wb-done-live-caption');
-          if (!photoEl || !fbEl) return;
+let wiki46=0,wctrl46;
+function clearWiki46(){
+ ++wiki46;wctrl46?.abort();
+ const img=document.getElementById('wb-done-live-photo');
+ img.onload=img.onerror=null;img.removeAttribute('src');img.classList.add('hidden')
+}
+async function fetchKeylessHeritageSummary(site){
+ clearWiki46();
+ const id=wiki46,by=s=>document.getElementById('wb-done-'+s);
+ const box=by('live-photo-wrap'),img=by('live-photo'),fb=by('live-fallback'),cap=by('live-caption'),badge=by('api-badge');
+ box.querySelector('.v37-plate')?.remove();document.getElementById('v37-restored')?.remove();
+ const active=()=>id===wiki46&&wbSite?.id===site.id&&!wbStory;
+ fb.classList.remove('hidden');fb.textContent=site.condDesc;cap.textContent=site.siteName;
+ const status=msg=>{if(active()){api46.say('wiki',msg);badge.textContent=msg}};
+ function local(){
+  if(!active())return;
+  v37.plate(site);status('내장 도판 · 원자료 보기')
+ }
+ if(!site.wikiDoc||!navigator.onLine){local();return}
+ const ctrl=wctrl46=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6500);
+ status('위키백과 조회 중');
+ try{
+  let data=_wikiHeritageCache[site.id];
+  if(!data){
+   const r=await fetch('https://ko.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(site.wikiDoc),{signal:ctrl.signal,credentials:'omit'});
+   if(!r.ok)throw Error();data=await r.json();if(!(data.extract||data.thumbnail))throw Error();
+   _wikiHeritageCache[site.id]=data
+  }
+  if(!active())return;
+  const a=document.createElement('a');a.href='https://ko.wikipedia.org/wiki/'+encodeURIComponent(site.wikiDoc);a.target='_blank';a.rel='noopener';a.textContent='위키백과 · '+data.title+' ↗';a.style.cssText='display:inline-flex;align-items:center;min-height:44px;text-decoration:underline';
+  cap.replaceChildren(a);
+  const summary=()=>{if(!active())return;if(!data.extract){local();return}img.classList.add('hidden');fb.classList.remove('hidden');fb.textContent=data.extract.slice(0,125)+(data.extract.length>125?'…':'');status('위키백과 요약')};
+  if(!data.thumbnail?.source?.startsWith('https://upload.wikimedia.org/')&&!data.thumbnail?.source?.startsWith('https://thumb.wikimedia.org/'))return summary();
+  img.alt=data.title;img.onload=()=>{if(!active())return;img.classList.remove('hidden');fb.classList.add('hidden');status('위키백과 사진')};
+  img.onerror=summary;img.src=data.thumbnail.source;
+  setTimeout(()=>{if(active()&&!img.complete){img.onload=img.onerror=null;img.removeAttribute('src');summary()}},8000)
+ }catch{local()}finally{clearTimeout(timer)}
+}
 
-          photoEl.classList.add('hidden');
-          fbEl.classList.remove('hidden');
-          fbEl.textContent = site.condDesc + ' (' + site.heritageCode + ')';
-          if (badgeEl) badgeEl.textContent = '내장 국가유산 공식 제원';
-          if (capEl) capEl.textContent = site.siteName + ' · ' + site.heritageCode;
-
-          if (!site.wikiDoc) return;
-          if (_wikiHeritageCache[site.id]) {
-            applyWikiHeritageResult(site, _wikiHeritageCache[site.id]);
-            return;
-          }
-
-          (async function loadLiveHeritageThumb() {
-            let tid = 0;
-            try {
-              const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-              tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 3500) : 0;
-              const resp = await fetch('https://ko.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(site.wikiDoc), ctrl ? { signal: ctrl.signal } : {});
-              if (tid) clearTimeout(tid);
-              if (!resp || !resp.ok) throw new Error('heritage_api_status');
-              const data = await resp.json();
-              if (data && (data.thumbnail || data.extract)) {
-                _wikiHeritageCache[site.id] = data;
-                if (wbSite && wbSite.id === site.id) applyWikiHeritageResult(site, data);
-              }
-            } catch (err) {
-              if (tid) clearTimeout(tid);
-              if (badgeEl) badgeEl.textContent = '내장 공식 국가유산 도감 (오프라인 안전 모드)';
-            }
-          })();
-        }
-
-        function applyWikiHeritageResult(site, data) {
-          const photoEl = document.getElementById('wb-done-live-photo');
-          const fbEl = document.getElementById('wb-done-live-fallback');
-          const badgeEl = document.getElementById('wb-done-api-badge');
-          const capEl = document.getElementById('wb-done-live-caption');
-          if (data.thumbnail && data.thumbnail.source && photoEl && fbEl) {
-            photoEl.onload = function () {
-              photoEl.classList.remove('hidden');
-              fbEl.classList.add('hidden');
-              if (badgeEl) badgeEl.textContent = '실시간 공개 문화유산 API 실사 연동됨';
-              if (capEl) capEl.textContent = site.siteName + ' 실제 문화유산 사진 자료';
-            };
-            photoEl.onerror = function () {
-              photoEl.classList.add('hidden');
-              fbEl.classList.remove('hidden');
-            };
-            photoEl.src = data.thumbnail.source;
-          } else if (data.extract && fbEl) {
-            fbEl.textContent = String(data.extract).slice(0, 145) + (String(data.extract).length > 145 ? '...' : '');
-          }
-        }
 
         function generateArtifactSnapshotDataUrl(site) {
           const off = document.createElement('canvas');
@@ -25009,7 +25274,7 @@ if(wbStory && !v37.restore(site)){ wbDraft.step=3;wbDraft.q2Solved=false;setWork
             document.getElementById('wb-done-3d-img').src = imgUrl;
             document.getElementById('wb-done-spec').textContent = wbSite.specText;
             document.getElementById('wb-done-geo-reason').textContent = wbSite.q2Choices[wbSite.q2Ans];
-            if(wbStory) v37.plate(wbSite); else fetchKeylessHeritageSummary(wbSite);
+            if(wbStory){clearWiki46();v37.plate(wbSite);api46.say('wiki','캠페인 · 내장 도판')} else fetchKeylessHeritageSummary(wbSite);
           }
         }
 
@@ -25575,7 +25840,7 @@ function profile(){
 }
 const wxCache=new Map();let wxId=0,wxCtrl;
 function cancelWeather(){wxId++;if(wxCtrl)wxCtrl.abort();wxCtrl=null}
-function wx(src,msg){text('lbl-apimap-wx-source',src);text('lbl-apimap-wx-body',msg)}
+function wx(src,msg){api46.say('wx',src);text('lbl-apimap-wx-source',src);text('lbl-apimap-wx-body',msg)}
 async function weather(force=false){
  cancelWeather();const seq=wxId,p=goal;
  const lat=p.lat.toFixed(5),lon=p.lon.toFixed(5),k=lat+'/'+lon,c=wxCache.get(k);
@@ -25637,6 +25902,8 @@ function tiles(){
  let status=errorGrid?'표고 자료 오류':!topoReady?'지형을 불러오는 중':'저장 지형 · 오프라인 가능';
  if(mode!=='radar')status=!navigator.onLine?'오프라인 · 저장 지형':z>18?'저장 지형':good===total?'지도 연결됨':good+fail===total?(good?'일부 저장 지형':'연결 제한 · 저장 지형'):'지도 수신 중 '+good+'/'+total;
  text('lbl-apimap-tile-status',status);
+
+if(mode!=='radar'&&!patch46)api46.say('esri',status);
  return good;
 }
 const spots=[
@@ -25644,8 +25911,43 @@ const spots=[
  ['백두산',42.006,128.058,10,'백두산 천지'],['서울',37.5126,127.1025,10,'서울 잠실·한강'],['김천',36.1368,128.0902,11,'김천 연화지'],
  ['대구',35.8355,128.5875,10,'대구 분지'],['부산',35.1046,129.0403,10,'부산항·영도'],['경주',35.833,129.2115,11,'경주 대릉원'],['대전',36.3504,127.3845,10,'대전']];
 const names=[['서울',37.5665,126.978],['부산',35.1796,129.0756],['대구',35.8714,128.6014],['대전',36.3504,127.3845],['광주',35.16,126.85],['목포',34.81,126.39],['강릉',37.75,128.88],['전주',35.82,127.15],['경주',35.84,129.21],['평양',39.03,125.75],['제주',33.50,126.53],['울릉도',37.5,130.88],['독도',37.2415,131.8665],['백두산',42.006,128.058]];
+
+let pending46='',delay46=0;
+const border=document.createElement('img');border.alt='브이월드 시군구 행정경계';border.hidden=true;
+border.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:brightness(1.65) drop-shadow(0 1px 1px #031523)';
+cv.after(border);
+function drawBoundary46(){
+ const key=window.__VWORLD_BOOT.key;
+ if(vworldEngine.wmsOn&&open&&zoom<11){border.hidden=true;clearTimeout(delay46);pending46='';api46.say('wms','11단계부터 표시');return}
+ const enabled=vworldEngine.wmsOn&&open&&W&&H&&navigator.onLine&&!!key;
+ const id=enabled?[cx,cy,scale,W,H].join('/'):'';
+ if(id===pending46&&id)return;
+ clearTimeout(delay46);pending46=id;border.hidden=true;
+ if(!enabled){
+  api46.say('wms',!vworldEngine.wmsOn?'꺼짐':!key?'인증 필요':!navigator.onLine?'오프라인':'지도 열기 대기');return
+ }
+ api46.say('wms','시군구 경계 수신 중');
+ delay46=setTimeout(()=>{
+  const unit=40075016.68557849/65536,x=(cx-32768)*unit,y=(32768-cy)*unit,w=W*unit/scale/2,h=H*unit/scale/2;
+  const sp=new URLSearchParams({service:'WMS',request:'GetMap',version:'1.3.0',layers:'lt_c_adsigg',styles:'lt_c_adsigg',bbox:[x-w,y-h,x+w,y+h].map(n=>n.toFixed(2)).join(','),srs:'EPSG:3857',crs:'EPSG:3857',width:Math.min(W,1024),height:Math.min(H,1024),format:'image/png',transparent:'true',key,domain:location.origin});
+  const im=new Image();
+  const fail=()=>{if(pending46===id){api46.say('wms','응답 없음 · 다시 켜기');im.onload=im.onerror=null}};
+  const timeout=setTimeout(fail,9500);
+  im.onerror=()=>{clearTimeout(timeout);fail()};
+  im.onload=()=>{clearTimeout(timeout);if(pending46!==id||!open)return;
+   if(im.naturalWidth!==Math.min(W,1024))return fail();
+   border.src=im.src;border.hidden=false;api46.say('wms','브이월드 · 지도에 표시 중')
+  };
+  im.src='https://api.vworld.kr/req/wms?'+sp
+ },380)
+}
+window.addEventListener('flight-boundary',()=>{if(vworldEngine.wmsOn&&open){endModel();hideOptions();if(zoom<11)setZoom(11)}drawBoundary46()});
+
+
 function draw(){
  const rect=cv.getBoundingClientRect();W=Math.round(rect.width);H=Math.round(rect.height);if(!W||!H)return;
+
+ drawBoundary46();
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const left=cx-W/(2*scale),top=cy-H/(2*scale);
  g.fillStyle='#0d3e58';g.fillRect(0,0,W,H);
@@ -25914,9 +26216,13 @@ function show(){
  oldFocus=document.activeElement;open=true;modal.classList.add('m44-paused');modal.classList.remove('hidden');
  origin=current();state.keys={};state.joyX=state.joyY=state.throttleY=0;
  prepare();locate();$('btn-apimap-close').focus({preventScroll:true});modal.querySelector('.m44-card').scrollTop=0;
+
+if(vworldEngine.wmsOn&&zoom<11)setZoom(11);
 }
 function close(){
- if(!open)return;open=false;clear45();cancelWeather();hideOptions();endModel();needed.clear();stopTiles();
+ if(!open)return;if($('api46').open)$('api46').close();open=false;clear45();cancelWeather();hideOptions();endModel();needed.clear();stopTiles();
+
+ drawBoundary46();
  modal.classList.remove('m44-paused');modal.classList.add('hidden');oldFocus?.focus?.({preventScroll:true})
 }
 window.__openApiTacticalMap=show;window.__closeApiTacticalMap=close;
@@ -25930,9 +26236,13 @@ on('btn-apimap-fly-now',()=>{
  triggerCloudDescentEffect(goal.title);
  const low=$('chk-city-jump-closeup')?.checked;
  window.__flyToLL(goal.lat,goal.lon,low ? .32:1.36,goal.lat+.008,goal.lon+.001,low ? .28:.1,true);
+
+setTimeout(api46.tick,550);
  showToast(goal.title+' 상공으로 이동했어요.');
 });
 window.addEventListener('keydown',e=>{
+
+if($('api46').open){e.stopImmediatePropagation();return}
  if(e.isComposing)return;
  const m=e.code==='KeyM'&&!isTypingTextInput(e.target)&&!e.metaKey&&!e.ctrlKey&&!e.altKey;
  if(!open){
@@ -26163,7 +26473,7 @@ setInterval(()=>{
       requestAnimationFrame(animate);
     })();
   </script>
-<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v45 · 자료와 출처
+<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v46 · 자료와 출처
 
 학교 위치 · 한국교육시설안전원, 전국초중등학교위치표준데이터 2026-10-01. 학교명·도로명과 지번·좌표를 발췌하여 검색 색인으로 가공. https://www.data.go.kr/data/15021148/standard.do
 
