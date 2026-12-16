@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="origin-when-cross-origin" />
-  <title>한반도 3D 항공 탐사대 v47 · 한반도 탐사 지도</title>
+  <title>한반도 3D 항공 탐사대 v48 · 한반도 탐사 지도</title>
 <style>
 #study47{position:fixed;left:17px;z-index:9;max-width:min(65vw,390px);color:white;background:#102637eb;border:1px solid #ffffff38;border-radius:24px;box-shadow:0 3px 12px #041e3026;padding:6px 12px;font:600 13px/1.45 system-ui;pointer-events:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #study47 span{color:#8ef3e1;margin-left:10px;font-variant-numeric:tabular-nums}
@@ -1780,7 +1780,7 @@ body.tod-night #vworld-atmo-grade {
 <header><h2 id="apiname46">비행 지도와 연결 상태</h2><button id="api46-close" aria-label="탐사 지도로 돌아가기">닫기</button></header>
 <nav><button data-ground="vw">브이월드 실사</button><button data-ground="sat">위성 비행</button><button data-ground="topo">지형도 비행</button><button data-ground="base">내장 지형</button></nav>
 <dl aria-live="polite"><div><dt><button id="border46" aria-pressed="false">시군구 경계</button></dt><dd id="src46-wms"></dd></div><div><dt>브이월드</dt><dd id="src46-vw"></dd></div><div><dt>AWS 표고</dt><dd id="src46-dem"></dd></div><div><dt>Esri 지도</dt><dd id="src46-esri"></dd></div><div><dt>OSM 건물·도로</dt><dd id="src46-osm"></dd></div><div><dt>위키백과</dt><dd id="src46-wiki"></dd></div><div><dt>현재 날씨</dt><dd id="src46-wx"></dd></div></dl>
-<p>시군구 경계는 평면 지도에 표시돼요. 위성·지형도 비행에서는 기체 주변의 땅에 사진이나 지도를 입혀요. 건물 높이는 자료가 없으면 추정해요. 연결이 끊기면 내장 지형으로 탐사할 수 있어요.</p>
+<p>시군구 경계는 평면 지도에 표시돼요. 위성·지형도 비행에서는 기체 주변의 땅에 사진이나 지도를 입혀요. 건물 윤곽과 층수로 입체화하며, 높이가 없으면 추정해요. 연결이 끊기면 내장 지형으로 탐사할 수 있어요.</p>
 <p>Esri 및 기여자 · Mapzen / AWS<br> <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> · <a style="text-decoration:underline;display:inline-flex;min-height:44px;align-items:center" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></p>
 <button id="api46-back">비행 화면으로</button></dialog>
 
@@ -21424,7 +21424,7 @@ const api46=(()=>{
  function reflect(){
   for(const [k,v] of Object.entries(statuses))say(k,v);
   const vw=window.__VWORLD_BOOT;
-  say('vw',window.__vworldOverlayActive?('실사 3D · WFS '+(vworldEngine.wfsTotalBuildings||0)+'동'):window.__vworldEngine?.initialized?'인증 완료 · 대기':!navigator.onLine?'오프라인':vw.failed?'연결 실패 · 내장 지형':vw.scriptInjected?'불러오는 중':'인증 설정 필요');
+  say('vw',window.__vworldOverlayActive?('실사 3D · 입체 보강 '+(vworldEngine.wfsTotalBuildings||0)+'동'):window.__vworldEngine?.initialized?'인증 완료 · 대기':!navigator.onLine?'오프라인':vw.failed?'연결 실패 · 내장 지형':vw.scriptInjected?'불러오는 중':'인증 설정 필요');
   dlg.querySelectorAll('[data-ground]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ground===mode)));
   $('border46').setAttribute('aria-pressed',String(vworldEngine.wmsOn));
   const label={base:'내장',sat:'위성',topo:'지형도',vw:'브이월드'}[mode];
@@ -21798,14 +21798,14 @@ api46.onVw(!!active);
         const qWfsBtn = document.getElementById('btn-quick-wfs3d');
         const wfsStat = document.getElementById('lbl-wfs3d-status');
         if (bBtn) bBtn.innerHTML = '🏢 3D 실사 건물: <b class="' + (vworldEngine.bldgOn ? 'text-emerald-300' : 'text-slate-400') + '">' + (vworldEngine.bldgOn ? 'ON' : 'OFF') + '</b>';
-        if (wfsBtn) wfsBtn.innerHTML = '🏘️ 빈 곳 3D 보강: <b class="' + (vworldEngine.wfs3dOn ? 'text-emerald-300' : 'text-slate-400') + '">' + (vworldEngine.wfs3dOn ? 'ON' : 'OFF') + '</b>';
+        if (wfsBtn) wfsBtn.innerHTML = '🏘️ 건물 입체 보강: <b class="' + (vworldEngine.wfs3dOn ? 'text-emerald-300' : 'text-slate-400') + '">' + (vworldEngine.wfs3dOn ? 'ON' : 'OFF') + '</b>';
         if (qWfsBtn) {
           qWfsBtn.textContent = vworldEngine.wfs3dOn ? ('외곽 ON (' + vworldEngine.wfsTotalBuildings + '동)') : '외곽 OFF';
           qWfsBtn.className = 'px-2 py-0.5 rounded font-bold text-[10px] ' + (vworldEngine.wfs3dOn ? 'bg-emerald-500/25 border border-emerald-300/60 text-emerald-200' : 'bg-slate-800 border border-white/15 text-slate-400');
         }
         if (wfsStat) {
           wfsStat.textContent = vworldEngine.wfs3dOn
-            ? ('빈 곳만 보강 · 표시 ' + vworldEngine.wfsTotalBuildings + '동 (' + vworldEngine.wfsModeNote + ')')
+            ? ('건물 윤곽 입체화 · 표시 ' + vworldEngine.wfsTotalBuildings + '동 (' + vworldEngine.wfsModeNote + ')')
             : '외곽 WFS 3D 입체건물 자동 보강이 꺼져 있습니다.';
         }
         if (pBtn) pBtn.innerHTML = '🏷️ 학습 지명: <b class="' + (vworldEngine.poiOn ? 'text-emerald-300' : 'text-slate-400') + '">' + (vworldEngine.poiOn ? 'ON' : 'OFF') + '</b>';
@@ -22119,7 +22119,7 @@ function activateAllVWorld3DBuildingLayers(visible) {
           pitchedCrown = (hMod !== 3);
         }
         return {
-          heightM: hMeters,
+          heightM: hMeters, measured:rawH>=2.6&&rawH<=320, floors:rawFl>=1&&rawFl<=85?rawFl:0,
           rgba: rgba,
           roofRgba: roofRgba,
           podiumRgba: podiumRgba,
@@ -22213,299 +22213,164 @@ function activateAllVWorld3DBuildingLayers(visible) {
         return Array.from(dedupMap.values());
       }
 
-      function buildCesiumExtrudedCellFromItems(cellKey, dedupItems) {
-        if (!vworldEngine.viewer || !window.Cesium) return 0;
-        const viewer = vworldEngine.viewer;
-        const CesiumObj = window.Cesium;
-        removeWfsCell(cellKey);
-        if (!dedupItems || !dedupItems.length || !vworldEngine.bldgOn || !vworldEngine.wfs3dOn) {
-          vworldEngine.wfsCells.set(cellKey, { count: 0, visible: true, ts: performance.now() });
-          return 0;
-        }
-        if (!viewer.scene || !viewer.scene.globe || typeof viewer.scene.globe.getHeight !== 'function') return 0;
-
-        // 1) 셀 내 5개 대표 지점(중앙 + 4분면)의 실제 브이월드 지형 타일 로드 여부 검증!
-        //    지형 타일이 아직 도착하지 않아 getHeight가 undefined이면 절대 내장 과장 산맥 고도(sampleTrueKoreaDemMeters)로 굽지 않고 지형 로드 후 접지!
-        const sampleIdxs = [
-          0,
-          Math.floor(dedupItems.length * 0.25),
-          Math.floor(dedupItems.length * 0.50),
-          Math.floor(dedupItems.length * 0.75),
-          dedupItems.length - 1
-        ];
-        const refSamples = [];
-        for (let si = 0; si < sampleIdxs.length; si++) {
-          const itS = dedupItems[sampleIdxs[si]];
-          const ghS = viewer.scene.globe.getHeight(CesiumObj.Cartographic.fromDegrees(itS.cLon, itS.cLat));
-          if (!Number.isFinite(ghS) || ghS < -120 || ghS > 4000) {
-            // 아직 브이월드 DEM 지형 타일이 미도착 상태 -> 하늘 공중 부양 방지를 위해 대기열에 보관!
-            vworldEngine.wfsCells.set(cellKey, {
-              awaitingTerrain: true,
-              dedupItems: dedupItems,
-              count: 0,
-              visible: !!vworldEngine.wfs3dOn,
-              ts: performance.now()
-            });
-            return 0;
+            const vs48=`
+        attribute vec3 position3DHigh;
+        attribute vec3 position3DLow;
+        attribute vec4 color;
+        attribute vec2 st;
+        attribute float batchId;
+        varying vec4 v_col;
+        varying vec2 v_uv;
+        void main(){
+          v_col=color;
+          v_uv=st;
+          gl_Position=czm_modelViewProjectionRelativeToEye*czm_computePosition();
+        }`;
+      const fs48=`
+        varying vec4 v_col;
+        varying vec2 v_uv;
+        void main(){
+          vec3 c=v_col.rgb;
+          vec2 uv=v_uv;
+          vec2 aa=vec2(clamp(0.00024/max(0.00001,gl_FragCoord.w),0.009,0.38));
+          if(uv.x>0.0 && uv.y>=0.0){
+            vec2 v=fract(uv);
+            vec2 d=abs(v-vec2(0.5,0.53));
+            float edge=max(aa.x,aa.y);
+            vec2 mask=1.0-smoothstep(vec2(0.32,0.255)-aa,vec2(0.32,0.255)+aa,d);
+            float window=mask.x*mask.y;
+            float tone=fract(dot(floor(uv),vec2(0.359,0.179))+c.r*5.0);
+            vec3 glass=vec3(0.20,0.285,0.34)*(0.83+tone*0.38+0.25*v.y);
+            if(c.g<0.29 && tone>0.65)glass=vec3(0.98,0.77,0.42);
+            float mullion=1.0-smoothstep(0.01,0.02+aa.x,d.x);
+            float detail=1.0-smoothstep(0.035,0.22,edge);
+            c*=0.87+0.13*smoothstep(0.0,2.0,uv.y);
+            c=mix(c,glass,window*(1.0-0.6*mullion*detail));
+            c*=1.0-0.18*detail*(1.0-smoothstep(0.0,0.055,v.y));
+            c=mix(c,v_col.rgb*0.8,smoothstep(0.18,0.38,edge));
           }
-          refSamples.push({ lon: itS.cLon, lat: itS.cLat, h: ghS });
+          gl_FragColor=vec4(c,1.0);
+        }`;
+// v48 | Opaque batched façades from building footprints. Native VWorld models stay enabled.
+      const sx48=.004,sy48=.0032;
+      function mesh48(items,viewer,blocked){
+        const C=window.Cesium,xyz=[],uv=[],rgb=[],idx=[],globe=viewer.scene.globe;
+        let count=0,levels=0,known=0;
+        const probes=[],refs=[];
+        const tint=(a,k)=>a.slice(0,3).map(v=>Math.min(255,Math.round(v*k)));
+        function point(p,c,x=-1,y=-1){uv.push(x,y);xyz.push(p.x,p.y,p.z);rgb.push(c[0],c[1],c[2],255)}
+        function quad(a,b,c,d,col,nx,ny,base){
+          const n=xyz.length/3;
+          point(a,col,0,base);point(b,col,nx,base);point(c,col,nx,ny);point(d,col,0,ny);
+          idx.push(n,n+1,n+2,n,n+2,n+3)
         }
-
-        const instances = [];
-        const fallbackPolys = [];
-        const canCheckLoD4 = !!(viewer.scene.sampleHeightSupported && typeof viewer.scene.sampleHeight === 'function');
-        const canBatchPrim = !!(CesiumObj.PolygonGeometry && CesiumObj.PolygonHierarchy && CesiumObj.GeometryInstance && CesiumObj.PerInstanceColorAppearance && CesiumObj.ColorGeometryInstanceAttribute && CesiumObj.Primitive);
-        const excludeArr = vworldEngine.wfsExcludeList || [];
-        // Missing or ambiguous depth never authorizes extrusion. One test per footprint.
-        let probes=0,confirmed=0;
-        const checks=[];
-        const loc=wToLL(flight.x,flight.z);
-        const dist47=u=>Math.hypot(u.cLon-loc.lon,u.cLat-loc.lat);
-        dedupItems.sort((u,v)=>dist47(u)-dist47(v));
-
-        let unreadyCount = 0;
-        for (let idx = 0; idx < dedupItems.length; idx++) {
-          const item = dedupItems[idx];
-          const carto = CesiumObj.Cartographic.fromDegrees(item.cLon, item.cLat);
-          const gh = viewer.scene.globe.getHeight(carto);
-          if (!Number.isFinite(gh) || gh < -120 || gh > 4000) {
-            unreadyCount++;
-            continue;
+        function blend(a,b,k){return C.Cartesian3.lerp(a,b,k,new C.Cartesian3())}
+        for(const it of items){
+          const {flatDeg:f,info:i}=it;
+          if(f.length<6||i.areaM2<8||!Number.isFinite(i.heightM))continue;
+          const cc=C.Cartographic.fromDegrees(it.cLon,it.cLat),g=globe.getHeight(cc);
+          if(!Number.isFinite(g)||g< -120||g>4000)continue;
+          const z=it.zone;
+          if(!probes[z]||Math.min(350,i.areaM2)>probes[z].area)probes[z]={cc,g,area:Math.min(350,i.areaM2)};
+          if(blocked.has(z))continue;
+          const path=[];
+          for(let j=0;j<f.length;j+=2){
+            if(j&&f[j]===f[j-2]&&f[j+1]===f[j-1])continue;
+            path.push(new THREE.Vector2(f[j],f[j+1]))
           }
-          const groundM = gh;
-
-          if(!canCheckLoD4 || probes>=12)break;
-          if(Math.floor(item.cLon/.0135)+'_'+Math.floor(item.cLat/.0108)!==cellKey)continue;
-          probes++;
-          let surface;
-          try{surface=viewer.scene.sampleHeight(carto,excludeArr)}catch{continue}
-          if(!Number.isFinite(surface)||Math.abs(surface-groundM)>1.5)continue;
-          checks.push(carto);confirmed++;
-
-          const inf = item.info;
-          const isNightWfs = (state.timeOfDay === 'night');
-          const c = inf.rgba;
-          const rf = inf.roofRgba || c;
-          const pd = inf.podiumRgba || [64, 70, 80, 255];
-          const nightMul = isNightWfs ? 0.52 : 1.0;
-          const cesCol = new CesiumObj.Color((c[0] / 255.0) * nightMul, (c[1] / 255.0) * nightMul, (c[2] / 255.0) * (isNightWfs ? 0.65 : 1.0), 1.0);
-          const roofCol = new CesiumObj.Color((rf[0] / 255.0) * nightMul, (rf[1] / 255.0) * nightMul, (rf[2] / 255.0) * (isNightWfs ? 0.62 : 1.0), 1.0);
-          const baseH = groundM - 3.2;
-          const bldgH = Math.max(2.8, inf.heightM - 0.15);
-          const topH  = groundM + bldgH;
-
-          // 폴리곤 중심 기준 스케일링 헬퍼 (경사 지붕 크라운 · 옥상 난간 안쪽 우레탄 바닥 · 옥탑 승강기실 생성!)
-          function makeScaledFlatDeg(scaleF, shiftLon, shiftLat) {
-            const out = [];
-            const sLon = shiftLon || 0, sLat = shiftLat || 0;
-            for (let k = 0; k < item.flatDeg.length; k += 2) {
-              out.push(
-                item.cLon + (item.flatDeg[k] - item.cLon) * scaleF + sLon,
-                item.cLat + (item.flatDeg[k + 1] - item.cLat) * scaleF + sLat
-              );
-            }
-            return out;
+          if(path.length&&path[0].equals(path[path.length-1]))path.pop();
+          if(path.length<3||path.length>300)continue;
+          if(THREE.ShapeUtils.isClockWise(path))path.reverse();
+          const tri=THREE.ShapeUtils.triangulateShape(path,[]);
+          if(!tri.length)continue;
+          const h=i.heightM,top=g+h,hash=i.bHash;
+          const at=(p,v)=>C.Cartesian3.fromDegrees(p.x,p.y,v);
+          const upper=path.map(p=>at(p,top)),lower=path.map(p=>at(p,g-2.8));
+          const night=state.timeOfDay==='night';
+          const roof=tint(i.roofRgba,night?.43:1.13);
+          const start=xyz.length/3;
+          upper.forEach(p=>point(p,roof));
+          for(const t of tri)idx.push(start+t[0],start+t[1],start+t[2]);
+          const nf=Math.max(1,Math.min(55,i.floors||Math.round(h/3.3)));
+          for(let j=0;j<path.length;j++){
+            const k=(j+1)%path.length,a=upper[j],b=upper[k],u=lower[j],v=lower[k];
+            const dx=(path[k].x-path[j].x)*90000,dy=(path[k].y-path[j].y)*111100;
+            const len=Math.hypot(dx,dy);if(len<.02)continue;
+            const light=(night?.32:.79)+.16*(dx*.8-dy*.6)/len;
+            const wall=tint(i.rgba,light);
+            const cols=len<1.65?0:Math.max(1,Math.round(len/(i.archKind==='apt'?3.25:3.9)));
+            quad(u,v,b,a,wall,cols,nf,-2.8*nf/h);
           }
-          function pushPart(degArr, h0, h1, colObj) {
-            const g = new CesiumObj.PolygonGeometry({
-              polygonHierarchy: new CesiumObj.PolygonHierarchy(CesiumObj.Cartesian3.fromDegreesArray(degArr)),
-              height: h0,
-              extrudedHeight: h1,
-              vertexFormat: CesiumObj.PerInstanceColorAppearance.VERTEX_FORMAT
-            });
-            instances.push(new CesiumObj.GeometryInstance({
-              geometry: g,
-              attributes: { color: CesiumObj.ColorGeometryInstanceAttribute.fromColor(colObj) }
-            }));
-          }
-
-          if (canBatchPrim) {
-            try {
-              const addArchDetail = (idx < 300 && (inf.areaM2 || 90) >= 28 && item.flatDeg.length <= 36);
-              if (addArchDetail && (inf.archKind === 'comm' || inf.archKind === 'apt' || inf.archKind === 'school') && bldgH >= 9.0) {
-                // 1) 1층 상가 쇼윈도·화강석 포디움 기단 (야간에는 따뜻한 쇼윈도 조명 점등!)
-                const podTop = groundM + 3.6;
-                const podCol = isNightWfs
-                  ? new CesiumObj.Color(0.86, 0.68, 0.36, 1.0)
-                  : new CesiumObj.Color(pd[0] / 255.0, pd[1] / 255.0, pd[2] / 255.0, 1.0);
-                pushPart(item.flatDeg, baseH, podTop, podCol);
-
-                // 2) 상부 본체 (야간에는 은은한 실내 창문 벨트 층 삽입)
-                if (isNightWfs && bldgH >= 14.0) {
-                  const mid1 = groundM + bldgH * 0.52;
-                  const mid2 = Math.min(topH - 0.8, mid1 + 2.6);
-                  pushPart(item.flatDeg, podTop, mid1, cesCol);
-                  pushPart(item.flatDeg, mid1, mid2, new CesiumObj.Color(0.92, 0.78, 0.46, 1.0));
-                  pushPart(item.flatDeg, mid2, topH, cesCol);
-                } else {
-                  pushPart(item.flatDeg, podTop, topH, cesCol);
-                }
-
-                // 3) 지붕 디테일: 경사 지붕 크라운(학교·경사지붕 아파트) vs 평지붕 옥상 우레탄 바닥 + 옥탑 승강기실!
-                if (inf.pitchedCrown) {
-                  pushPart(makeScaledFlatDeg(1.03), topH - 0.25, topH + 0.35, roofCol);
-                  pushPart(makeScaledFlatDeg(0.64), topH + 0.35, topH + 1.85, roofCol);
-                } else {
-                  pushPart(makeScaledFlatDeg(0.86), topH, topH + 0.38, roofCol);
-                  if (bldgH >= 13.5) {
-                    pushPart(makeScaledFlatDeg(0.30, 0.00003, -0.00002), topH + 0.35, topH + 2.55, cesCol);
-                  }
-                }
-              } else if (addArchDetail && (inf.archKind === 'house' || inf.archKind === 'factory')) {
-                // 단독주택·한옥·공장: 본체 외벽 + 처마 오버행 + 한국형 기와/스틸 박공·모임지붕 2단 크라운!
-                pushPart(item.flatDeg, baseH, topH, cesCol);
-                if (inf.pitchedCrown) {
-                  const crownH = inf.archKind === 'factory' ? 1.55 : 1.35;
-                  pushPart(makeScaledFlatDeg(1.045), topH - 0.18, topH + 0.28, roofCol);
-                  pushPart(makeScaledFlatDeg(0.58), topH + 0.28, topH + crownH, roofCol);
-                } else {
-                  pushPart(makeScaledFlatDeg(0.85), topH, topH + 0.32, roofCol);
-                }
-              } else {
-                pushPart(item.flatDeg, baseH, topH, cesCol);
-              }
-            } catch (ge) {}
-          } else {
-            fallbackPolys.push({ flatDeg: item.flatDeg, baseH: baseH, topH: topH, col: cesCol });
-          }
+          if(count%32===0)refs.push({cc,g});
+          count++;if(i.measured)known++;else if(i.floors)levels++
         }
-
-        // 셀 일부 서브타일이 아직 로딩 중이었다면 다음 주기에 재접지되도록 플래그 기록
-        if (unreadyCount > dedupItems.length * 0.25 && instances.length === 0) {
-          vworldEngine.wfsCells.set(cellKey, {
-            awaitingTerrain: true,
-            dedupItems: dedupItems,
-            count: 0,
-            visible: !!vworldEngine.wfs3dOn,
-            ts: performance.now()
-          });
-          return 0;
-        }
-
-        const prevCell = vworldEngine.wfsCells.get(cellKey);
-        if (prevCell) {
-          try {
-            if (prevCell.primitive) viewer.scene.primitives.remove(prevCell.primitive);
-            if (prevCell.dataSource && viewer.dataSources) viewer.dataSources.remove(prevCell.dataSource, true);
-          } catch (e) {}
-        }
-
-        if (canBatchPrim && instances.length > 0) {
-          const prim = new CesiumObj.Primitive({
-            geometryInstances: instances,
-            appearance: new CesiumObj.PerInstanceColorAppearance({
-              flat: false,
-              translucent: false,
-              closed: true
-            }),
-            asynchronous: true
-          });
-          prim.show = !!vworldEngine.wfs3dOn;
-          viewer.scene.primitives.add(prim);
-          vworldEngine.wfsCells.set(cellKey, {
-            primitive: prim,
-            dedupItems: dedupItems,
-            refSamples: refSamples,
-            hadPartialUnready: unreadyCount > 0,
-            count: confirmed, checks,
-            visible: !!vworldEngine.wfs3dOn,
-            ts: performance.now()
-          });
-          rebuildWfsExcludeList();
-          return instances.length;
-        }
-
-        if (fallbackPolys.length > 0 && CesiumObj.CustomDataSource) {
-          const ds = new CesiumObj.CustomDataSource('vw_wfs_' + cellKey);
-          fallbackPolys.forEach(function (fp) {
-            ds.entities.add({
-              polygon: {
-                hierarchy: CesiumObj.Cartesian3.fromDegreesArray(fp.flatDeg),
-                height: fp.baseH,
-                extrudedHeight: fp.topH,
-                material: fp.col
-              }
-            });
-          });
-          ds.show = !!vworldEngine.wfs3dOn;
-          viewer.dataSources.add(ds);
-          vworldEngine.wfsCells.set(cellKey, {
-            dataSource: ds,
-            dedupItems: dedupItems,
-            refSamples: refSamples,
-            count: confirmed, checks,
-            visible: !!vworldEngine.wfs3dOn,
-            ts: performance.now()
-          });
-          return fallbackPolys.length;
-        }
-        vworldEngine.wfsCells.set(cellKey, { count: 0, dedupItems: dedupItems, refSamples: refSamples, visible: true, ts: performance.now() });
-        return 0;
+        const data={count,levels,known,probes,refs};
+        if(!count)return data;
+        const geom=new C.Geometry({attributes:{
+          st:new C.GeometryAttribute({componentDatatype:C.ComponentDatatype.FLOAT,componentsPerAttribute:2,values:new Float32Array(uv)}),
+          position:new C.GeometryAttribute({componentDatatype:C.ComponentDatatype.DOUBLE,componentsPerAttribute:3,values:new Float64Array(xyz)}),
+          color:new C.GeometryAttribute({componentDatatype:C.ComponentDatatype.UNSIGNED_BYTE,componentsPerAttribute:4,normalize:true,values:new Uint8Array(rgb)})},
+          indices:C.IndexDatatype.createTypedArray(xyz.length/3,idx),primitiveType:C.PrimitiveType.TRIANGLES,
+          boundingSphere:C.BoundingSphere.fromVertices(xyz)});
+        data.primitive=new C.Primitive({geometryInstances:new C.GeometryInstance({geometry:geom}),
+          appearance:new C.PerInstanceColorAppearance({flat:true,closed:false,translucent:false,vertexShaderSource:vs48,fragmentShaderSource:fs48}),
+          allowPicking:false,compressVertices:false,asynchronous:false});
+        return data;
       }
-
-      function buildCesiumExtrudedCellFromGeoJson(cellKey, geojson) {
-        const dedupItems = parseDedupWfsItems(geojson);
-        return buildCesiumExtrudedCellFromItems(cellKey, dedupItems);
+      function buildCesiumExtrudedCellFromItems(key,items){
+        const e=vworldEngine,viewer=e.viewer;
+        if(!viewer||!window.Cesium||!e.wfsCells.has(key))return 0;
+        const owned=items.filter(it=>{
+          const x=it.cLon/sx48,y=it.cLat/sy48;
+          it.zone=Math.floor(x*4)%4+4*(Math.floor(y*4)%4);
+          return Math.floor(x)+'_'+Math.floor(y)===key
+        });
+        const ll=wToLL(flight.x,flight.z);
+        const dist=t=>Math.hypot((t.cLon-ll.lon)*.81,t.cLat-ll.lat);
+        owned.sort((a,b)=>dist(a)-dist(b));
+        const cell={items:owned,blocked:new Set(),visible:e.bldgOn&&e.wfs3dOn,count:0,ts:0,cursor:0};
+        e.wfsCells.set(key,cell);
+        return render48(cell)
       }
-
-      // 브이월드 고해상도 DEM 타일이 뒤늦게 로드되어 분지·평야 고도가 정밀 갱신(예: 저해상 산맥 평균 310m -> 김천 시내 85m)될 때
-      // 기존에 구워진 WFS 셀 건물을 즉시 실제 지면 높이로 재접지(Re-clamp)하여 하늘 공중 부양 건물을 0동으로 원천 박멸!
-      function reclampActiveWfsCellsToRefinedTerrain() {
-        if (!vworldEngine.viewer || !window.Cesium || !vworldEngine.wfs3dOn) return;
-        const viewer = vworldEngine.viewer;
-        const CesiumObj = window.Cesium;
-        if (!viewer.scene || !viewer.scene.globe || typeof viewer.scene.globe.getHeight !== 'function') return;
-        let rebuiltCount = 0;
-        const keys = Array.from(vworldEngine.wfsCells.keys());
-        for (let i = 0; i < keys.length; i++) {
-          if (rebuiltCount >= 2) break; // 프레임 끊김 방지를 위해 한 틱당 최대 2셀씩 부드럽게 재접지
-          const ck = keys[i];
-          const cell = vworldEngine.wfsCells.get(ck);
-          if (!cell || cell.loading || !cell.dedupItems || !cell.dedupItems.length) continue;
-
-          if(cell.checks?.length && cell.visible && performance.now()-cell.ts>2400){
-            cell.cursor=((cell.cursor??-1)+1)%cell.checks.length;
-            const c=cell.checks[cell.cursor];
+      function render48(cell){
+        const e=vworldEngine,scene=e.viewer.scene;
+        const data=mesh48(cell.items,e.viewer,cell.blocked);
+        if(cell.primitive)scene.primitives.remove(cell.primitive);
+        cell.primitive=null;
+        Object.assign(cell,data);
+        if(cell.primitive){
+          cell.primitive.show=cell.visible;
+          scene.primitives.add(cell.primitive);
+        }
+        cell.ts=performance.now();
+        rebuildWfsExcludeList();
+        return cell.count;
+      }
+      function buildCesiumExtrudedCellFromGeoJson(key,json){return buildCesiumExtrudedCellFromItems(key,parseDedupWfsItems(json))}
+      function reclampActiveWfsCellsToRefinedTerrain(){
+        const e=vworldEngine,scene=e.viewer.scene,now=performance.now();
+        const cells=[...e.wfsCells.values()].filter(c=>c.items?.length&&c.visible&&now-c.ts>1200).sort((a,b)=>a.ts-b.ts);
+        for(const cell of cells.slice(0,2)){
+          cell.ts=now;
+          const probes=Object.keys(cell.probes);
+          let change=!probes.length||cell.refs.some(({cc,g})=>Math.abs(scene.globe.getHeight(cc)-g)>1.8);
+          if(probes.length&&scene.sampleHeightSupported){
+            const zone=+probes[cell.cursor++%probes.length],p=cell.probes[zone];
             try{
-              const h=viewer.scene.sampleHeight(c,vworldEngine.wfsExcludeList||[]);
-              if(h-viewer.scene.globe.getHeight(c)>1.5){
-                removeWfsCell(ck); vworldEngine.wfsCells.set(ck,{count:0,visible:false});recalcWfsBuildingTotal();
+              const active=e.wfsExcludeList.filter(m=>m.show);
+              let h;
+              try{for(const m of active)m.show=false;h=scene.sampleHeight(p.cc)}finally{for(const m of active)m.show=true}
+              cell.hits=(cell.hits||0)+1;
+              if(Number.isFinite(h)&&h-scene.globe.getHeight(p.cc)>2.4&&!cell.blocked.has(zone)){
+                cell.blocked.add(zone);change=true
               }
             }catch{}
-            cell.ts=performance.now();
-            break;
           }
-
-          if (cell.awaitingTerrain) {
-            const probe = cell.dedupItems[Math.floor(cell.dedupItems.length * 0.5)];
-            const ghNow = viewer.scene.globe.getHeight(CesiumObj.Cartographic.fromDegrees(probe.cLon, probe.cLat));
-            if (Number.isFinite(ghNow) && ghNow > -120 && ghNow < 4000) {
-              buildCesiumExtrudedCellFromItems(ck, cell.dedupItems);
-              rebuiltCount++;
-            }
-            continue;
-          }
-
-          if (Array.isArray(cell.refSamples) && cell.refSamples.length > 0) {
-            let maxDrift = 0.0;
-            for (let s = 0; s < cell.refSamples.length; s++) {
-              const rs = cell.refSamples[s];
-              const ghNow = viewer.scene.globe.getHeight(CesiumObj.Cartographic.fromDegrees(rs.lon, rs.lat));
-              if (Number.isFinite(ghNow)) {
-                const drift = Math.abs(ghNow - rs.h);
-                if (drift > maxDrift) maxDrift = drift;
-              }
-            }
-            if (maxDrift > 2.4 || cell.hadPartialUnready) {
-              buildCesiumExtrudedCellFromItems(ck, cell.dedupItems);
-              rebuiltCount++;
-            }
-          }
+          if(change){render48(cell);recalcWfsBuildingTotal();break}
         }
-        if (rebuiltCount > 0) recalcWfsBuildingTotal();
       }
 
-      // OSM Overpass JSON -> GeoJSON 변환기 (3단계 한반도 전역·도서·이북 폴백용)
+
       function convertOverpassElementsToGeoJson(osmJson) {
         const els = (osmJson && Array.isArray(osmJson.elements)) ? osmJson.elements : [];
         const features = [];
@@ -22757,7 +22622,7 @@ function activateAllVWorld3DBuildingLayers(visible) {
         for (let dy = -2; dy <= 2; dy++) {
           for (let dx = -2; dx <= 2; dx++) {
             const d = Math.hypot(dx, dy);
-            if (d <= 1.45) list.push([dx, dy, d]);
+            if (d <= 2.01) list.push([dx, dy, d]);
           }
         }
         list.sort(function (a, b) { return a[2] - b[2]; });
@@ -22767,8 +22632,8 @@ function activateAllVWorld3DBuildingLayers(visible) {
       function scheduleWfsRuralBuildingStream(forceNow) {
         if (!vworldEngine.bldgOn || !vworldEngine.initialized || !vworldEngine.overlayActive || !vworldEngine.wfs3dOn) return;
         const now = performance.now();
-        if(!vworldEngine.start47)vworldEngine.start47=now; if(now-vworldEngine.start47<5400)return;
-        if (!forceNow && (now - vworldEngine.lastWfsTickMs) < 740) return;
+        if(!vworldEngine.start47)vworldEngine.start47=now; if(now-vworldEngine.start47<950)return;
+        if (!forceNow && (now - vworldEngine.lastWfsTickMs) < 380) return;
         vworldEngine.lastWfsTickMs = now;
 
         // 정밀 지형 타일이 새로 도착했거나 고도가 갱신된 셀을 즉시 지면에 재접지!
@@ -22777,14 +22642,14 @@ function activateAllVWorld3DBuildingLayers(visible) {
           reclampActiveWfsCellsToRefinedTerrain();
         }
 
-        const lookAheadW = 0.22;
+        const lookAheadW = 0.15;
         const focusWx = flight.x - Math.sin(flight.yaw) * lookAheadW;
         const focusWz = flight.z - Math.cos(flight.yaw) * lookAheadW;
         const fLL = wToLL(focusWx, focusWz);
         if (fLL.lat > 43.2 || fLL.lat < 33.0 || fLL.lon < 124.0 || fLL.lon > 132.0) return;
 
-        const stepLon = 0.0135;
-        const stepLat = 0.0108;
+        const stepLon = sx48;
+        const stepLat = sy48;
         const cgx = Math.floor(fLL.lon / stepLon);
         const cgy = Math.floor(fLL.lat / stepLat);
 
@@ -22801,12 +22666,12 @@ function activateAllVWorld3DBuildingLayers(visible) {
           entries.sort(function (a, b) { return b.d - a.d; });
           while (entries.length > 0) {
             const victim = entries.shift();
-            if (victim.d > 1.5) removeWfsCell(victim.k);
+            if (victim.d > 2.1) removeWfsCell(victim.k);
           }
           recalcWfsBuildingTotal();
         }
 
-        const maxConcurrent = 1;
+        const maxConcurrent = 2;
         for (let oi = 0; oi < WFS_RING_5X5_OFFSETS.length; oi++) {
           if (vworldEngine.wfsInFlight >= maxConcurrent) break;
           const gx = cgx + WFS_RING_5X5_OFFSETS[oi][0];
@@ -23094,7 +22959,7 @@ function activateAllVWorld3DBuildingLayers(visible) {
           setAllWfsExtrudedCellsVisible(vworldEngine.bldgOn && vworldEngine.wfs3dOn);
           if (vworldEngine.wfs3dOn) scheduleWfsRuralBuildingStream(true);
           syncVWorldStatusBadges();
-          showToast('빈 곳 건물 보강: ' + (vworldEngine.wfs3dOn ? 'ON' : 'OFF'));
+          showToast('건물 입체 보강: ' + (vworldEngine.wfs3dOn ? 'ON' : 'OFF'));
         }
         const wfs3dBtn = document.getElementById('btn-vw-wfs3d');
         if (wfs3dBtn) wfs3dBtn.addEventListener('click', toggleWfs3dExtrusion);
@@ -23580,7 +23445,7 @@ async function runKoreaAnywhereSearchUI(rawQuery,containerEl,autoFlyFirst){
             }
             syncVWorldStatusBadges();
             showToast(nextOn
-              ? '🏢 정밀 건물 우선 · 빈 곳만 보강'
+              ? '🏢 정밀 건물 우선 · 건물 윤곽 입체화'
               : '🛰️ 2D 위성·지형 비교 모드 (3D 입체 건물을 숨겨 평면 항공사진과 비교합니다)');
           });
         }
@@ -26495,7 +26360,7 @@ setInterval(()=>{
       requestAnimationFrame(animate);
     })();
   </script>
-<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v47 · 자료와 출처
+<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v48 · 자료와 출처
 
 학교 위치 · 한국교육시설안전원, 전국초중등학교위치표준데이터 2026-10-01. 학교명·도로명과 지번·좌표를 발췌하여 검색 색인으로 가공. https://www.data.go.kr/data/15021148/standard.do
 
