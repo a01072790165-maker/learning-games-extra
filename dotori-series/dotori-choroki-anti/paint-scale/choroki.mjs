@@ -215,7 +215,7 @@ export function start(ep) {
     const saved = state.work[state.step];
     heading(ep.workPlace + ' · ' + (state.step + 1) + '/' + ep.steps.length, s.title);
     const stage = make('div', 'stage'), controls = make('div', 'controls'), message = make('p', 'message');
-    const nextButton = button(last ? ep.sealButton : '다음 주문으로', () => {
+    const nextButton = button(last ? ep.sealButton : '다음으로', () => {
       if (!last) {
         state.step++;
         save();
@@ -240,7 +240,7 @@ export function start(ep) {
     let finished = false;
     const progress = make('ol', 'dots');
     ep.steps.forEach((_, i) => progress.append(make('li', i < state.step ? 'past' : i === state.step ? 'now' : '')));
-    panel.append(progress, stage, controls, message, nextButton);
+    panel.append(progress, stage, message, controls, nextButton);
     s.run({
       stage,
       controls,
