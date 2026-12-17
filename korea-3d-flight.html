@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="origin-when-cross-origin" />
-  <title>한반도 3D 항공 탐사대 v50 · 한반도 탐사 지도</title>
+  <title>한반도 3D 항공 탐사대 v51 · 한반도 탐사 지도</title>
 <style>
 #study47{position:fixed;left:17px;z-index:9;max-width:min(65vw,390px);color:white;background:#102637eb;border:1px solid #ffffff38;border-radius:24px;box-shadow:0 3px 12px #041e3026;padding:6px 12px;font:600 13px/1.45 system-ui;pointer-events:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #study47 span{color:#8ef3e1;margin-left:10px;font-variant-numeric:tabular-nums}
@@ -1783,7 +1783,7 @@ body.tod-night #vworld-atmo-grade {
 <dl aria-live="polite"><div><dt><button id="border46" aria-pressed="false">시군구 경계</button></dt><dd id="src46-wms"></dd></div><div><dt>브이월드</dt><dd id="src46-vw"></dd></div><div><dt>AWS 표고</dt><dd id="src46-dem"></dd></div><div><dt>Esri 지도</dt><dd id="src46-esri"></dd></div><div><dt>OSM 건물·도로</dt><dd id="src46-osm"></dd></div><div><dt>위키백과</dt><dd id="src46-wiki"></dd></div><div><dt>현재 날씨</dt><dd id="src46-wx"></dd></div></dl>
 <p>시군구 경계는 평면 지도에 표시돼요. 위성·지형도 비행에서는 기체 주변의 땅에 사진이나 지도를 입혀요. 공식 건물은 지역마다 다르게 보여요. 추정 모형을 고르면 공식 건물을 끄고 건물 윤곽과 층수로 그려요. 연결이 끊기면 내장 지형으로 탐사할 수 있어요.</p>
 <p>Esri 및 기여자 · Mapzen / AWS<br> <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> · <a style="text-decoration:underline;display:inline-flex;min-height:44px;align-items:center" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></p>
-<button id="rural50" style="width:100%;margin-top:8px;min-height:44px;background:#245344;color:#ceffe8">주변 농촌 탐사 · 학습 모형</button><button id="api46-back">비행 화면으로</button></dialog>
+<label style="display:flex;align-items:center;min-height:44px;gap:10px;font-size:13px"><input id="auto51" type="checkbox" checked style="width:22px;height:22px;accent-color:#39d7ac">농촌 빈 곳에 학습 모형 자동 표시</label><button id="rural50"  style="width:100%;margin-top:8px;min-height:44px;background:#245344;color:#ceffe8">주변 농촌 탐사 · 학습 모형</button><button id="api46-back">비행 화면으로</button></dialog>
 
   <div class="m44-tools">
    <div class="m44-layers" role="group" aria-label="배경 지도">
@@ -5054,7 +5054,8 @@ function sampleBase46(wx,wz){
       detailPatchTex.generateMipmaps = false;
       detailPatchTex.minFilter = THREE.LinearFilter;
       detailPatchTex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
-      const closeUpVillageRoads = [];
+      const ruralSites51=[[36.1285,128.165,'plain_agri'],[35.8,126.86,'plain_agri']];
+const closeUpVillageRoads = [];
       const closeUpVillageStreams = [];
 
       const terrainMat = new THREE.ShaderMaterial({
@@ -6419,9 +6420,9 @@ if(all(greaterThanEqual(vWorldPos.xz,uCut46.xy))&&all(lessThanEqual(vWorldPos.xz
         }
         function emitLocal(lx, lz, props, allowWater) {
           const wp = toW(lx, lz);
-          if (sampleCoastSdf(wp[0], wp[1]) < 0.075) return;
+          if (!cfg.plan && sampleCoastSdf(wp[0], wp[1]) < 0.075) return;
           // 대하천 본류(riverMask > 0.085) 위에는 실개천 다리나 석축 옹벽·건물이 절대 침범하지 않도록 완벽 보호!
-          if (sampleRiverMaskAtWorld(wp[0], wp[1]) > (allowWater ? 0.085 : 0.045)) return;
+          if (!cfg.plan && sampleRiverMaskAtWorld(wp[0], wp[1]) > (allowWater ? 0.085 : 0.045)) return;
           emitFn(Object.assign({ wx: wp[0], wz: wp[1] }, props));
         }
 
@@ -6455,8 +6456,8 @@ if(all(greaterThanEqual(vWorldPos.xz,uCut46.xy))&&all(lessThanEqual(vWorldPos.xz
             portRoadPts.push(toPortW(k * 0.20, -0.06 + Math.sin(k * 0.5) * 0.02));
           }
           const cwP0 = toPortW(0, -0.06);
-          closeUpVillageRoads.push({ cx: shoreX, cz: shoreZ, r: 1.6, pts: portRoadPts, widthU: 0.066, isMain: true, crosswalks: [[cwP0[0], cwP0[1], roadYaw]] });
-          closeUpVillageRoads.push({ cx: shoreX, cz: shoreZ, r: 1.6, pts: [toPortW(-0.66, -0.26), toPortW(0, -0.28), toPortW(0.66, -0.26)], widthU: 0.044, isMain: false });
+          if(!cfg.hybrid)closeUpVillageRoads.push({ cx: shoreX, cz: shoreZ, r: 1.6, pts: portRoadPts, widthU: 0.066, isMain: true, crosswalks: [[cwP0[0], cwP0[1], roadYaw]] });
+          if(!cfg.hybrid)closeUpVillageRoads.push({ cx: shoreX, cz: shoreZ, r: 1.6, pts: [toPortW(-0.66, -0.26), toPortW(0, -0.28), toPortW(0.66, -0.26)], widthU: 0.044, isMain: false });
 
           // 해안선에서 바다 쪽(seaOff > 0)으로 정확히 뻗어 나가는 양팔 방파제 2기 (빨간/하얀 쌍등대) + 내항 어선 4척!
           const pierL = toPortW(-0.34, 0.22), pierR = toPortW(0.34, 0.22);
@@ -6568,21 +6569,21 @@ if(all(greaterThanEqual(vWorldPos.xz,uCut46.xy))&&all(lessThanEqual(vWorldPos.xz
         }
         const cw1 = toW(hasLocalStream ? (streamCurveX(0.24) + 0.155) : -0.18, 0.24);
         const cw2 = toW(hasLocalStream ? (streamCurveX(-0.50) + 0.155) : -0.18, -0.50);
-        closeUpVillageRoads.push({
+        if(!cfg.hybrid)closeUpVillageRoads.push({
           cx: cx, cz: cz, r: 1.85, pts: mainRoadPts, widthU: 0.070, isMain: true,
           crosswalks: [[cw1[0], cw1[1], baseYaw + Math.PI * 0.5], [cw2[0], cw2[1], baseYaw + Math.PI * 0.5]]
         });
 
         // 가로 연결 골목 2개 & 동편 마을 안길 & 서안 강변 소로
         const eastBackPts = [toW(0.20, -0.82), toW(0.22, -0.25), toW(0.21, 0.35), toW(0.18, 0.85)];
-        closeUpVillageRoads.push({ cx: cx, cz: cz, r: 1.8, pts: eastBackPts, widthU: 0.046, isMain: false });
-        closeUpVillageRoads.push({
+        if(!cfg.hybrid)closeUpVillageRoads.push({ cx: cx, cz: cz, r: 1.8, pts: eastBackPts, widthU: 0.046, isMain: false });
+        if(!cfg.hybrid)closeUpVillageRoads.push({
           cx: cx, cz: cz, r: 1.8,
           pts: [toW(hasLocalStream ? streamCurveX(0.24) - 0.24 : -0.55, 0.24), cw1, toW(0.22, 0.24), toW(0.66, 0.24)],
           widthU: 0.048, isMain: false
         });
         if (!isMountain) {
-          closeUpVillageRoads.push({
+          if(!cfg.hybrid)closeUpVillageRoads.push({
             cx: cx, cz: cz, r: 1.8,
             pts: [toW(hasLocalStream ? streamCurveX(-0.50) - 0.22 : -0.52, -0.50), cw2, toW(0.24, -0.50), toW(0.68, -0.50)],
             widthU: 0.048, isMain: false
@@ -6594,7 +6595,7 @@ if(all(greaterThanEqual(vWorldPos.xz,uCut46.xy))&&all(lessThanEqual(vWorldPos.xz
             const lz = wIdx * 0.20;
             westBankPts.push(toW(streamCurveX(lz) - 0.165, lz));
           }
-          closeUpVillageRoads.push({ cx: cx, cz: cz, r: 1.8, pts: westBankPts, widthU: 0.046, isMain: false });
+          if(!cfg.hybrid)closeUpVillageRoads.push({ cx: cx, cz: cz, r: 1.8, pts: westBankPts, widthU: 0.046, isMain: false });
         }
 
         // 3) 우상단(북동쪽 lz < 0, lx > 0) 남향 마을 초등학교 3층 본관 + 은빛 아치 실내체육관 + 트랙/축구장 (또는 아담한 마을 당산나무 정자!)
@@ -8076,7 +8077,8 @@ if(all(greaterThanEqual(vWorldPos.xz,uCut46.xy))&&all(lessThanEqual(vWorldPos.xz
             [33.5050, 126.9550, 'coastal_port', false]  // 제주 우도 천진항 마을
           ];
           (function(){ const pSs = llToW(33.4585, 126.9425); for (let dx=-1; dx<=1; dx++) for (let dz=-1; dz<=1; dz++) markOccupiedCell(pSs.wx + dx*0.7, pSs.wz + dz*0.7); })();
-          NATIONWIDE_SPECIAL_VILLAGES.forEach(function (sv, idx) {
+          if(ruralSites51.length===2)ruralSites51.push(...NATIONWIDE_SPECIAL_VILLAGES.filter(a=>a[2]!=='coastal_port'));
+NATIONWIDE_SPECIAL_VILLAGES.forEach(function (sv, idx) {
             const pV = llToW(sv[0], sv[1]);
             buildDetailedKoreanVillageAt({
               wx: pV.wx, wz: pV.wz, yaw: ((idx % 5) - 2) * 0.14, seed: 50000 + idx * 131,
@@ -21752,6 +21754,7 @@ let rural50=null;
 
       function applyVWorldOverlayVisibility(active) {
         vworldEngine.overlayActive = !!active;
+if(!active&&window.ruralStatus51)hybrid51.clear('off');
         window.__vworldOverlayActive = vworldEngine.overlayActive;
         const wrap = document.getElementById('vworld-3d-wrap');
         const cWrap = document.getElementById('canvas-container');
@@ -22001,7 +22004,7 @@ applyVWorldOverlayVisibility(api46.allow());
       const model49 = {auto:['facility_build','facility_build_lod3'],4:['facility_build'],3:['facility_build_lod3'],2:['facility_build_lod2'],estimate:[]};
       function activateAllVWorld3DBuildingLayers(visible) {
         const e=vworldEngine, choice=e.model49;
-        const selected=visible?model49[choice]:[];e.lastView50=null;
+        if(window.ruralStatus51)hybrid51.clear('mode');const selected=visible?model49[choice]:[];e.lastView50=null;
         const codes=['facility_build_all','facility_build_lod1','facility_build_lod2','facility_build_lod3','facility_build'];
         setVWorldLayerVisibility(codes.filter(k=>!selected.includes(k)).concat(['poi_base','poi_road','poi_bound']),false);
         setAllWfsExtrudedCellsVisible(false);
@@ -22032,9 +22035,145 @@ applyVWorldOverlayVisibility(api46.allow());
         const pending=performance.now()-e.change50<1800||model49[e.model49].some(id=>e.map?.getLayerElement?.(id)?._tileset?.tilesLoaded===false);
         return shown.length?'공식 3D · LoD'+shown.join('+')+(pending?' · 갱신 중':''):pending?'공식 3D · 확인 중':'근처 모델 미확인 · 지도에서 농촌 탐사';
       }
-      function update49(){
+      // V51. One local village batch, never part of the official building layers.
+const hybrid51=(()=>{
+ const e=vworldEngine, toggle=document.getElementById('auto51');
+ let batch=null,site=null,since=0,stamp=0,items=[],reason='off',next=0,sets=[],failed=false;
+ function hide(why){
+   if(batch)batch.show=false;
+   since=0;reason=why;
+ }
+ function clear(why){
+   hide(why);
+   if(batch){e.viewer.scene.primitives.remove(batch);batch=null}
+   items=[];site=null;
+ }
+ const ready=()=>toggle.checked&&navigator.onLine&&e.overlayActive&&e.bldgOn&&e.model49==='auto'&&!e.wfs3dOn&&!e.freeMouse&&!failed;
+ toggle.onchange=()=>{clear('off');update49()};
+ function vacant(){
+   if(!ready()||sets.length!==2)return false;
+   for(const t of sets){
+     if(!t.show||!t.tilesLoaded||!Array.isArray(t._selectedTiles)||t._selectedTiles.length)return false;
+   }
+   return true;
+ }
+ function choose(cam){
+   let nearest=null,dist=1350;
+   for(const a of ruralSites51){
+     const dy=(a[0]-cam.latitude*180/Math.PI)*111100,dx=(a[1]-cam.longitude*180/Math.PI)*111320*Math.cos(cam.latitude);
+     const r=Math.hypot(dx,dy);
+     if(r<dist){nearest=a;dist=r}
+   }
+   return nearest;
+ }
+ // Local metre offsets checked against the overhead view. They are teaching approximations.
+ const plans={
+   '36.1285':{homes:[ [86,17,.04],[75,9,1.57],[-65,10,-.35],[-45,-31,.15],[13,-40,.18],[109,-39,.38] ],
+     glass:[[-88,-1,.12],[-56,-4,-.35],[-3,1,.23],[10,1,.23],[24,5,.21],[57,-22,-1.36],[23,-36,-1.30]]},
+   '35.8':{homes:[[ -35,94,.05],[-14,72,.1],[51,103,-.45],[20,130,-.55],[-16,147,-.58],[94,-26,-.16],[120,-33,-.35],[98,-64,-.25],[128,-47,-.38],[148,-22,-.5],[174,-32,-.6],[193,-10,-.56],[210,-20,-.55],[192,-94,1.48],[112,-113,.7]],
+     glass:[[32,-70,1.12],[26,-82,1.12],[45,-59,1.12],[-66,-104,1.46],[-67,-119,1.46],[-68,-134,1.46]]},
+   '36.1665':{homes:[[-49,-46,.59],[-19,-68,.92],[-83,-79,.25],[-41,-94,.55],[-79,-91,.3],[-34,-120,.17],[-6,-124,.2],[21,-169,.25],[40,-142,.66],[61,-66,.55],[110,-77,.61],[130,-69,.1],[140,-38,.46],[194,36,.36],[203,12,.45]],
+     glass:[[160,-139,.38],[174,-133,.38],[188,-127,.38],[223,-28,.35],[235,-23,.35]]}
+ };
+ function make(a,v,C){
+   const [lat,lon,vType]=a, origin=llToW(lat,lon),out=[],inst=[];
+   const xyz=(x,y,h)=>C.Cartesian3.fromDegrees(x,y,h);
+   const height=(x,y)=>v.scene.globe.getHeight(C.Cartographic.fromDegrees(x,y));
+   const at=(x,y)=>height(lon+x/(111320*Math.cos(lat*Math.PI/180)),lat+y/111100);
+   const plan=plans[lat];let hi=0,gi=0;const base=at(0,0);
+   if(!(base>2&&base<950))return;
+   const col=n=>C.Color.fromBytes(n>>16,(n>>8)&255,n&255);
+   const M=C.Matrix4,R=C.Matrix3;
+   const boxGeom=C.BoxGeometry.fromDimensions({dimensions:new C.Cartesian3(1,1,1),vertexFormat:C.PerInstanceColorAppearance.VERTEX_FORMAT});
+   buildDetailedKoreanVillageAt({...origin,vType,seed:Math.round(lat*10000),hasSchool:false,hybrid:true,plan:!!plan},b=>{
+     const gh=b.shape==='greenhouse';
+     if(!gh&&b.useCat!==0)return;
+     const slot=plan?(gh?plan.glass[gi++]:plan.homes[hi++]):null;
+     if(plan&&!slot)return;
+     if(slot)b.yaw=slot[2];
+     const east=slot?slot[0]:(b.wx-origin.wx)*190,north=slot?slot[1]:(origin.wz-b.wz)*190;
+     const x=lon+east/(111320*Math.cos(lat*Math.PI/180)),y=lat+north/111100;
+     const ll=llToW(y,x);
+     if(sampleCoastSdf(ll.wx,ll.wz)<.08||(!plan&&(sampleRiverMaskAtWorld(ll.wx,ll.wz)>.045||isOnMajorArterialW(ll.wx,ll.wz,.025))))return;
+     const w=gh?8:b.w*95,d=gh?21:b.d*94,h=gh?2.6:3.25*b.floors;
+     const heights=[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].map(([u,z])=>at(east+u*(Math.abs(Math.cos(b.yaw))*w+Math.abs(Math.sin(b.yaw))*d)*.5,north+z*(Math.abs(Math.sin(b.yaw))*w+Math.abs(Math.cos(b.yaw))*d)*.5));
+     const top=Math.max(...heights),low=Math.min(...heights);
+     if(!(low>2&&top-low<1.6&&Math.abs(top-base)<(plan?28:14)))return;
+     const r=Math.hypot(w,d)*.5+.7;
+     if(out.some(o=>Math.hypot(o.east-east,o.north-north)<o.r+r))return;
+     const root=C.Transforms.eastNorthUpToFixedFrame(xyz(x,y,top));
+     M.multiplyByMatrix3(root,R.fromRotationZ(b.yaw),root);
+     const part=(u,z,t,A,B,H,color,angle=0)=>{
+       const m=M.multiplyByTranslation(root,new C.Cartesian3(u,z,t),new M());
+       if(angle)M.multiplyByMatrix3(m,R.fromRotationX(angle),m);
+       M.multiplyByScale(m,new C.Cartesian3(A,B,H),m);
+       inst.push(new C.GeometryInstance({geometry:boxGeom,modelMatrix:m,attributes:{color:C.ColorGeometryInstanceAttribute.fromColor(col(color))}}));
+     };
+     const sink=top-low+.45;
+     part(0,0,(h-sink)/2,w,d,h+sink,b.wallHex);
+     part(0,0,-sink/2+.16,w+.38,d+.38,sink+.34,0x786f63);
+     if(gh){
+       for(let i=-2;i<=2;i++)part(i*w/5,0,h+[1.35,1,.32][Math.abs(i)],w/5+.03,d+.2,.72,0xc3d5d8);
+       for(let i=-2;i<=2;i++)part(0,i*d/5,h+1.75,w/5,.12,.12,0x82969d);
+     }else{
+       for(const side of [-1,1]){
+         for(const u of [-.32,.32])for(let f=0;f<b.floors;f++)part(w*u,side*d/2,1.85+3.2*f,1.9,.12,1.45,0x314858);
+         part(0,side*d/2,1.13,1.28,.15,2.26,0x624731);
+         for(const u of [-.27,.27])for(let f=0;f<b.floors;f++){
+           part(side*w/2,u*d,1.84+f*3.2,.14,1.75,1.46,0x32455b);
+           part(side*w/2,u*d,1.12+f*3.2,.29,2,.13,0xf3eee2);
+         }
+         if(b.pitched)part(0,side*d*.25,h+d*.08,w+1.35,d*.54+1,.42,b.roofHex,-side*.31);
+       }
+       if(!b.pitched)part(0,0,h,w+.45,d+.45,.48,b.roofHex);
+       else part(0,0,h+d*.16,w+1.45,.46,.43,b.roofHex);
+     }
+     out.push({x,y,east,north,r,top,ground:heights[0],gh});
+   });
+   if(out.length<3)return;
+   items=out;
+   batch=v.scene.primitives.add(new C.Primitive({geometryInstances:inst,appearance:new C.PerInstanceColorAppearance({closed:true,translucent:false}),asynchronous:false,allowPicking:false}));
+   stamp=performance.now();v.scene.requestRender?.();
+ }
+ function run(){
+   const v=e.viewer,now=performance.now();
+   if(!v||!ready()){if(site)clear('off');return}
+   if(batch?.show&&!vacant())hide('pending');
+   if(now<next)return;
+   next=now+400;
+   const c=v.camera.positionCartographic,a=c.height<1600&&choose(c);
+   if(!a){if(site)clear('outside');return}
+   if(a!==site){clear('checking');site=a}
+   const layers=model49.auto.map(id=>e.map.getLayerElement(id)?._tileset);
+   if(!layers.every(Boolean)){hide('pending');return}
+   if(layers.some((t,i)=>sets[i]!==t)){
+     sets=layers;
+     for(const t of sets){
+       t.tileVisible.addEventListener(()=>{if(site&&sets.includes(t))hide('official')});
+       t.tileFailed?.addEventListener(()=>{if(sets.includes(t)){failed=true;hide('network')}});
+     }
+   }
+   if(!vacant()){hide('official/pending');return}
+   if(!Number.isFinite(v.scene.globe.getHeight(Cesium.Cartographic.fromDegrees(a[1],a[0])))){hide('terrain loading');return}
+   if(!since)since=now;
+   if(now-since<2600)return;
+   if(batch&&now-stamp>2500){
+     stamp=now;
+     if(items.some(o=>{const h=v.scene.globe.getHeight(Cesium.Cartographic.fromDegrees(o.x,o.y));return !Number.isFinite(h)||Math.abs(h-o.ground)>.55})){
+       v.scene.primitives.remove(batch);batch=null;items=[];reason='height';
+     }
+   }
+   if(!batch){make(a,v,Cesium);if(!batch){reason='terrain';next=now+3000;return}}
+   batch.show=true;reason='hybrid';
+ }
+ function tick(){try{run()}catch(err){failed=true;hide('error');console.warn('농촌 모형 중지',err.name,err.message?.split('http')[0]?.slice(0,70))}}
+ return {tick,clear,read:()=>({state:reason,enabled:toggle.checked,count:batch?.show?items.length:0,glass:batch?.show?items.filter(o=>o.gh).length:0,ready:!!batch?.ready,site,sites:ruralSites51.length})};
+})();
+window.ruralStatus51=hybrid51.read;
+
+function update49(){
         const e=vworldEngine;
-        const msg=e.overlayActive?status49():'브이월드 선택 시 적용';
+        const msg=e.overlayActive?(hybrid51.read().count?'실사 지형 · 농촌 학습 모형 '+hybrid51.read().count+'동':status49()):'브이월드 선택 시 적용';
         const tag=document.getElementById('tag49'),sel=document.getElementById('model49');
         if(tag&&tag.textContent!==msg)tag.textContent=msg;
         if(sel)sel.value=e.model49;
@@ -22788,7 +22927,7 @@ let last47=-Infinity, safe47=1, target47=1, prev47=0, points47;
         }
         const viewer = vworldEngine.viewer;
         const CesiumObj = window.Cesium;
-        if(performance.now()-prevStatus49>850){prevStatus49=performance.now();update49()}
+        hybrid51.tick();if(performance.now()-prevStatus49>850){prevStatus49=performance.now();update49()}
 
         // 마우스 직접 탐색 모드일 때는 브이월드 카메라 위경도를 역추적하여 우상단 한반도 미니맵에 실시간 반영!
         if (vworldEngine.freeMouse) { document.getElementById("study47").hidden=true;
@@ -23241,9 +23380,9 @@ showToast(vworldEngine.wmsOn?'탐사 지도에서 시군구 경계를 확인하�
               window.__flyToLL(36.1342, 128.0915, 0.14 + (145.0 - 18.0) / 180.0, 36.1390, 128.0885, 0.50, true);
               showToast('교동 연화지·김천종합운동장 실측 145m 상공입니다.');
             } else if (sp === 'nongso') {
-              window.__flyToLL(36.1265, 128.1635, 0.14 + (155.0 - 18.0) / 180.0, 36.1325, 128.1660, p, true);
+              window.__flyToLL(36.1267, 128.165, .61, 36.1325, 128.165, .46, true);
               scheduleWfsRuralBuildingStream(true);
-              showToast('농소면 상공이에요. 지도 → 비행 지도에서 주변 농촌 탐사를 선택해 보세요.');
+              showToast('농소면 상공이에요. 공식 건물이 없는 곳에서는 농촌 학습 모형이 나타나요.');
             } else if (sp === 'ind') {
               window.__flyToLL(36.1610, 128.1260, 0.14 + (170.0 - 18.0) / 180.0, 36.1685, 128.1285, p, true);
               scheduleWfsRuralBuildingStream(true);
@@ -26459,7 +26598,7 @@ setInterval(()=>{
       requestAnimationFrame(animate);
     })();
   </script>
-<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v50 · 자료와 출처
+<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v51 · 자료와 출처
 
 학교 위치 · 한국교육시설안전원, 전국초중등학교위치표준데이터 2026-10-01. 학교명·도로명과 지번·좌표를 발췌하여 검색 색인으로 가공. https://www.data.go.kr/data/15021148/standard.do
 
