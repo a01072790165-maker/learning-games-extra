@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="origin-when-cross-origin" />
-  <title>한반도 3D 항공 탐사대 v49 · 한반도 탐사 지도</title>
+  <title>한반도 3D 항공 탐사대 v50 · 한반도 탐사 지도</title>
 <style>
 #study47{position:fixed;left:17px;z-index:9;max-width:min(65vw,390px);color:white;background:#102637eb;border:1px solid #ffffff38;border-radius:24px;box-shadow:0 3px 12px #041e3026;padding:6px 12px;font:600 13px/1.45 system-ui;pointer-events:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #study47 span{color:#8ef3e1;margin-left:10px;font-variant-numeric:tabular-nums}
@@ -1055,7 +1055,7 @@ body.tod-night #vworld-atmo-grade {
 </style>
 </head>
 <body>
-<div id="study47" hidden><b></b><span></span><small id="tag49" style="display:block;color:#ffe39d;font-size:11px"></small></div>
+<button hidden id="back50" style="position:fixed;z-index:25;bottom:calc(200px + env(safe-area-inset-bottom));left:12px;border:1px solid #a7f3d0;border-radius:24px;background:#123f39ee;color:white;font:bold 13px system-ui;min-height:44px;padding:6px 16px;white-space:nowrap">농촌 모형 · 원래 비행으로 ↩</button><div id="study47" hidden><b></b><span></span><small id="tag49" style="display:block;color:#ffe39d;font-size:11px"></small></div>
   <div id="vworld-3d-wrap" aria-label="국토교통부 브이월드 3D 실사 지도 레이어">
     <div id="vmap"></div>
     <div id="vworld-atmo-grade" aria-hidden="true"></div>
@@ -1783,7 +1783,7 @@ body.tod-night #vworld-atmo-grade {
 <dl aria-live="polite"><div><dt><button id="border46" aria-pressed="false">시군구 경계</button></dt><dd id="src46-wms"></dd></div><div><dt>브이월드</dt><dd id="src46-vw"></dd></div><div><dt>AWS 표고</dt><dd id="src46-dem"></dd></div><div><dt>Esri 지도</dt><dd id="src46-esri"></dd></div><div><dt>OSM 건물·도로</dt><dd id="src46-osm"></dd></div><div><dt>위키백과</dt><dd id="src46-wiki"></dd></div><div><dt>현재 날씨</dt><dd id="src46-wx"></dd></div></dl>
 <p>시군구 경계는 평면 지도에 표시돼요. 위성·지형도 비행에서는 기체 주변의 땅에 사진이나 지도를 입혀요. 공식 건물은 지역마다 다르게 보여요. 추정 모형을 고르면 공식 건물을 끄고 건물 윤곽과 층수로 그려요. 연결이 끊기면 내장 지형으로 탐사할 수 있어요.</p>
 <p>Esri 및 기여자 · Mapzen / AWS<br> <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> · <a style="text-decoration:underline;display:inline-flex;min-height:44px;align-items:center" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></p>
-<button id="api46-back">비행 화면으로</button></dialog>
+<button id="rural50" style="width:100%;margin-top:8px;min-height:44px;background:#245344;color:#ceffe8">주변 농촌 탐사 · 학습 모형</button><button id="api46-back">비행 화면으로</button></dialog>
 
   <div class="m44-tools">
    <div class="m44-layers" role="group" aria-label="배경 지도">
@@ -21017,7 +21017,7 @@ if (state.walkMode===true && !state.walkOnWaterDeck && (flight.x!==prevX || flig
         const hoverDamp = isInNearCity ? 0.45 : 1.0;
         const hoverBob = Math.sin(t * 2.2) * 0.036 * hoverDamp * nearScale * (window.__vworldOverlayActive ? 0.35 : 1.0);
         const vwLowerScreenOffset = (window.__vworldOverlayActive && vwCraftFactor > 0.01) ? (-0.26 * nearScale) : 0.0;
-        craftGroup.scale.setScalar(Math.max(0.001, 0.62 * nearScale * vwCraftFactor));
+        craftGroup.scale.setScalar(Math.max(0.001, 0.62 * nearScale * vwCraftFactor * (state.rural50 ? .26 : 1)));
         craftGroup.position.set(flight.x, flight.y + hoverBob + vwLowerScreenOffset, flight.z);
         const extraBarrel = tickSurpriseEventsAndPilotingJoy(dt, t, relAlt, nearScale, climbIn, turnIn, fwdIn, isInNearCity) || 0;
         craftGroup.rotation.set(flight.pitch, flight.yaw, flight.roll + extraBarrel);
@@ -21433,7 +21433,7 @@ const api46=(()=>{
   $('dem-status').textContent=label+' · '+statuses.dem+' · '+statuses.osm;
   $('credit46').hidden=!patch46;
  }
- function onVw(active){
+ function onVw(active){if(active&&rural50)exitRural50();
   if(active){release();mode='vw'}
   else if(mode==='vw')mode='base';
   reflect()
@@ -21450,6 +21450,7 @@ const api46=(()=>{
   say('dem','내장 표고');say('osm','위성·지형도 선택 시 조회');say('esri','지도에서 선택')
  }
  function choose(m){
+  if(rural50)exitRural50();
   touched=true;
   if(m==='vw'&&!vworldEngine.initialized){
    if(!navigator.onLine){say('vw','오프라인 · 내장 지형');return}
@@ -21693,6 +21694,43 @@ const api46=(()=>{
  $('border46').onclick=()=>{toggleVWorldWmsBoundary(!vworldEngine.wmsOn);reflect();dlg.close()};
  $('api46-open').onclick=()=>{reflect();dlg.showModal()};
  $('api46-close').onclick=()=>dlg.close();
+let rural50=null;
+ function exitRural50(){
+   if(!rural50)return;
+   const a=rural50;rural50=null;state.rural50=false;
+   Object.assign(flight,a.flight);Object.assign(state,a.state);
+   villageRootGroup.visible=state.villagesOn;
+   $('back50').hidden=true;$('rural50').textContent='주변 농촌 탐사 · 학습 모형';
+   setTerrainMode(a.state.terrainMode);scheduleDynamicSourceReload(true);
+   vworldEngine.cachedGroundM=null;
+ }
+ function restore50(){
+   if(!rural50)return;
+   const prior=rural50.mode;exitRural50();choose(navigator.onLine?prior:'base');
+   if(dlg.open)dlg.close();window.__closeApiTacticalMap();
+ }
+ $('back50').onclick=restore50;
+ $('rural50').onclick=()=>{
+   if(rural50){restore50();return}
+   if(state.walkMode){showToast('먼저 이륙한 다음 농촌을 탐사해요.');return}
+   const copy=(o,keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,o[k]]));
+   const a={mode,flight:copy(flight,'x y z yaw roll velFwd velYaw velClimb'),state:copy(state,'villagesOn camZoom camOrbitYaw camOrbitPitch terrainMode autoCruise investigating nearGlideTargetAgl camViewMode freeCruiseOn')};
+   choose('base');rural50=a;state.rural50=true;
+   state.villagesOn=true;state.freeCruiseOn=false;state.camViewMode='pano';state.camZoom=.68;
+   villageRootGroup.visible=true;setTerrainMode(0);
+   ensureCloseUpVillagesNear(flight.x,flight.z,20);
+   const roads=closeUpVillageRoads.filter(r=>r.isMain&&r.crosswalks&&r.pts.length>=8);
+   const dist=r=>Math.hypot(r.cx-flight.x,r.cz-flight.z);
+   const road=roads.sort((u,v)=>dist(u)-dist(v))[0];
+   if(!road||dist(road)>35){restore50();showToast('이 근처에는 농촌 모형이 없어요. 내륙에서 다시 시도해요.');return}
+   const first=road.pts[2],mid=road.pts[7],q=wToLL(...first),t=wToLL(...mid);
+   window.__flyToLL(q.lat,q.lon,.32,t.lat,t.lon,.40,true);
+   scheduleDynamicSourceReload(true);
+   $('back50').hidden=false;$('rural50').textContent='원래 비행으로 돌아가기';
+   dlg.close();window.__closeApiTacticalMap();
+   showToast('농가와 논밭을 살펴보세요. 실제 건물 위치와 다른 학습 모형이에요.');
+ };
+
  $('api46-back').onclick=()=>{dlg.close();window.__closeApiTacticalMap()};
  dlg.querySelectorAll('[data-ground]').forEach(b=>b.onclick=()=>choose(b.dataset.ground));
  setInterval(()=>{watchGlobe();tick();if(dlg.open)reflect()},1500);
@@ -21963,7 +22001,7 @@ applyVWorldOverlayVisibility(api46.allow());
       const model49 = {auto:['facility_build','facility_build_lod3'],4:['facility_build'],3:['facility_build_lod3'],2:['facility_build_lod2'],estimate:[]};
       function activateAllVWorld3DBuildingLayers(visible) {
         const e=vworldEngine, choice=e.model49;
-        const selected=visible?model49[choice]:[];
+        const selected=visible?model49[choice]:[];e.lastView50=null;
         const codes=['facility_build_all','facility_build_lod1','facility_build_lod2','facility_build_lod3','facility_build'];
         setVWorldLayerVisibility(codes.filter(k=>!selected.includes(k)).concat(['poi_base','poi_road','poi_bound']),false);
         setAllWfsExtrudedCellsVisible(false);
@@ -21989,7 +22027,10 @@ applyVWorldOverlayVisibility(api46.allow());
             return g&&Cesium.Cartesian3.distance(eye,g.center)-g.radius<1100;
           }))shown.push(id==='facility_build'?'4':id.slice(-1))
         }
-        return shown.length?'공식 3D · LoD'+shown.join('+'):'공식 3D · 근처 모델 미확인';
+        const sig=shown.join('+')+model49[e.model49].map(id=>e.map?.getLayerElement?.(id)?._tileset?._selectedTiles?.length||0).join('/');
+        if(sig!==e.sig50){e.sig50=sig;e.change50=performance.now()}
+        const pending=performance.now()-e.change50<1800||model49[e.model49].some(id=>e.map?.getLayerElement?.(id)?._tileset?.tilesLoaded===false);
+        return shown.length?'공식 3D · LoD'+shown.join('+')+(pending?' · 갱신 중':''):pending?'공식 3D · 확인 중':'근처 모델 미확인 · 지도에서 농촌 탐사';
       }
       function update49(){
         const e=vworldEngine;
@@ -22834,6 +22875,14 @@ let last47=-Infinity, safe47=1, target47=1, prev47=0, points47;
           const walkBobM = state.walkMode ? (Math.sin(state.walkBobPhase || 0) * 0.065) : 0.0;
           const camAltM = state.walkMode ? (groundM + 2.15 + walkBobM) : Math.max(groundM + 5.0, craftAltM + dUpM);
 
+          const last=vworldEngine.lastView50;
+          const next=[camLon,camLat,camAltM,headingRad,pitchRad,isNose?-flight.roll*.45:0];
+          const here=viewer.camera.positionCartographic;
+          const moved=!last||next.some((q,i)=>Math.abs(q-last[i])>(i===2?.01:1e-8))||
+            Math.abs(here.height-camAltM)>.1||Math.abs(here.latitude-camLat*Math.PI/180)>1e-8||
+            Math.abs(here.longitude-camLon*Math.PI/180)>1e-8;
+          if(moved){
+          vworldEngine.lastView50=next;
           if (typeof viewer.camera.lookAtTransform === 'function' && CesiumObj.Matrix4) {
             viewer.camera.lookAtTransform(CesiumObj.Matrix4.IDENTITY);
           }
@@ -22846,6 +22895,8 @@ let last47=-Infinity, safe47=1, target47=1, prev47=0, points47;
             }
           });
 
+          viewer.scene.requestRender?.();
+          }
           if (trueAglM < 2600.0 && vworldEngine.wfs3dOn) {
             scheduleWfsRuralBuildingStream(false);
           }
@@ -23192,11 +23243,11 @@ showToast(vworldEngine.wmsOn?'탐사 지도에서 시군구 경계를 확인하�
             } else if (sp === 'nongso') {
               window.__flyToLL(36.1265, 128.1635, 0.14 + (155.0 - 18.0) / 180.0, 36.1325, 128.1660, p, true);
               scheduleWfsRuralBuildingStream(true);
-              showToast('외곽 농소면·마을 상공입니다. 실사 미구축 건물을 국토부 WFS 다각형으로 입체 생성합니다.');
+              showToast('농소면 상공이에요. 지도 → 비행 지도에서 주변 농촌 탐사를 선택해 보세요.');
             } else if (sp === 'ind') {
               window.__flyToLL(36.1610, 128.1260, 0.14 + (170.0 - 18.0) / 180.0, 36.1685, 128.1285, p, true);
               scheduleWfsRuralBuildingStream(true);
-              showToast('외곽 어모 산업단지·공장지대 상공입니다. 평면 공장 지붕 위에 3D 입체 건물을 생성합니다.');
+              showToast('어모 산업단지 상공이에요. 비행 지도에서 추정 모형과 비교할 수 있어요.');
             } else {
               window.__flyToLL(36.1098, 128.1805, 0.14 + (205.0 - 18.0) / 180.0, 36.1235, 128.1802, p, true);
               showToast('율곡동 경북김천혁신도시(KTX역·한국전력기술 본사) 실측 205m 상공입니다.');
@@ -26408,7 +26459,7 @@ setInterval(()=>{
       requestAnimationFrame(animate);
     })();
   </script>
-<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v49 · 자료와 출처
+<script type="text/plain" id="v44-data-credits">한반도 3D 항공 탐사대 v50 · 자료와 출처
 
 학교 위치 · 한국교육시설안전원, 전국초중등학교위치표준데이터 2026-10-01. 학교명·도로명과 지번·좌표를 발췌하여 검색 색인으로 가공. https://www.data.go.kr/data/15021148/standard.do
 
