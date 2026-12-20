@@ -35,7 +35,7 @@ export function createState(mode='run'){
  add('house',4,5,['ins']);add('house',6,5,['ins']);add('generator',4,7);add('tree',6,9);add('tree',4,10);return s;
 }
 // Relaxed decorating keeps past results intact and uses a separate current growth score.
-export function refundHarbor(s){let refund=0;for(const b of allBuildings(s)){if(b.type!=='harbor'||!Number.isInteger(b.paidCost)||b.paidCost<=TYPES.harbor.cost)continue;const amount=Math.min(b.paidCost-TYPES.harbor.cost,Math.floor(1e8-s.money));if(amount<=0)continue;b.harborOriginalCost??=b.paidCost;b.paidCost-=amount;s.money+=amount;refund+=amount;}return refund;}
+export function refundHarbor(s){let refund=0;for(const b of allBuildings(s)){if(b.type!=='harbor'||!Number.isInteger(b.paidCost)||b.paidCost<=TYPES.harbor.cost)continue;const amount=Math.min(b.paidCost-TYPES.harbor.cost,Math.floor(1e12-s.money));if(amount<=0)continue;b.harborOriginalCost??=b.paidCost;b.paidCost-=amount;s.money+=amount;refund+=amount;}return refund;}
 export function enableCozy(s){refundHarbor(s);s.populationPeak=Math.max(s.populationPeak??s.pop,totalPopulation(s));if(s.cozyV!==1)s.money=Math.max(300,s.money);s.placementHintsShown??=Math.min(2,s.buildings.filter(b=>!b.starter).length);s.cozyV=1;s.mode='free';s.ended=false;return s;}
 export function cozyGrowth(s){
  const made=allBuildings(s).filter(b=>!b.starter&&b.progress>=1&&!b.closed&&!['road','bridge'].includes(b.type));
@@ -98,7 +98,7 @@ export const UPGRADE_TYPES=['house','apartment','duplex','gardenhouse','terraceh
 export function upgradeError(s,id,opt){const b=s.buildings.find(b=>b.id===id);if(s.paused||s.ended)return '재개한 뒤 개선할 수 있어요.';if(!b||b.progress<1||!Object.hasOwn(OPTIONS,opt)||b.opts.includes(opt)||b.opts.length>=2||!UPGRADE_TYPES.includes(b.type))return '이 설계는 적용할 수 없어요.';if(s.money<OPTIONS[opt].cost)return '건설비가 부족해요.';return ''; }
 export function upgrade(s,id,opt){const error=upgradeError(s,id,opt);if(error)return{error};const b=s.buildings.find(b=>b.id===id);s.money-=OPTIONS[opt].cost;b.opts.push(opt);return{};}
 // Refund the original construction price; older saves retain their pre-increase refund.
-export function demolish(s,id){const b=s.buildings.find(b=>b.id===id);if(!b)return{error:'철거할 시설을 다시 골라 주세요.'};if(b.starter&&!isGarden(b)&&(s.cozyV!==1||s.island==='mist'))return{error:'처음부터 있던 기반 시설은 보존해요.'};if(s.paused||s.ended)return{error:'재개한 뒤 변경할 수 있어요.'};const refund=b.progress<1?Math.min(1e8-s.money,Math.floor((b.paidCost??(b.type==='harbor'?90000:cost(b.type,b.opts,{...s,cozyV:undefined})))*(1-b.progress)*.65)):0;s.money+=refund;s.buildings=s.buildings.filter(x=>x.id!==id);if(s.cozyV===1){s.landscape??={version:1,cleared:[]};for(const[x,y]of cells(b))if(clearablePlot(x,y)&&!s.landscape.cleared.includes(`${x},${y}`))s.landscape.cleared.push(`${x},${y}`);}return{refund};}
+export function demolish(s,id){const b=s.buildings.find(b=>b.id===id);if(!b)return{error:'철거할 시설을 다시 골라 주세요.'};if(b.starter&&!isGarden(b)&&(s.cozyV!==1||s.island==='mist'))return{error:'처음부터 있던 기반 시설은 보존해요.'};if(s.paused||s.ended)return{error:'재개한 뒤 변경할 수 있어요.'};const refund=b.progress<1?Math.min(1e12-s.money,Math.floor((b.paidCost??(b.type==='harbor'?90000:cost(b.type,b.opts,{...s,cozyV:undefined})))*(1-b.progress)*.65)):0;s.money+=refund;s.buildings=s.buildings.filter(x=>x.id!==id);if(s.cozyV===1){s.landscape??={version:1,cleared:[]};for(const[x,y]of cells(b))if(clearablePlot(x,y)&&!s.landscape.cleared.includes(`${x},${y}`))s.landscape.cleared.push(`${x},${y}`);}return{refund};}
 // 휴업: 유지비와 효과가 모두 0. 순수입이 마이너스일 때의 구제 경로. 재개는 무료.
 export function toggleClosed(s,id){const b=s.buildings.find(b=>b.id===id);if(!b||b.progress<1||b.starter||['road','bridge'].includes(b.type))return{error:'이 시설은 휴업할 수 없어요.'};if(s.paused||s.ended)return{error:'재개한 뒤 바꿀 수 있어요.'};b.closed=!b.closed;if(!b.closed)delete b.closed;return{closed:!!b.closed};}
 // The existing timestamp persists growth and ready crops; collecting records this month atomically.
@@ -114,7 +114,7 @@ export function harvest(s){
  if(status==='ready'){
   const m=month(s);s.harvestAt=null;
   if(s.harvested.includes(m))return{error:'이번 달 수확은 이미 받았어요.'};
-  const reward=Math.min(HARVEST,1e8-s.money);s.money+=reward;
+  const reward=Math.min(HARVEST,1e12-s.money);s.money+=reward;
   s.harvested.push(m);s.harvested=s.harvested.slice(-36);return{reward};
  }
  if(status==='rest')return{error:'이번 달 수확 완료! 다음 달에 다시 심어요.'};
@@ -204,7 +204,7 @@ function advanceOtherIsland(s){
 export function advance(s,dt){if(s.paused||s.ended||!Number.isFinite(dt)||dt<0)return;const total=s.carry+dt;let steps=Math.floor(total+1e-8);s.carry=Math.max(0,total-steps);steps=Math.min(steps,86400);
  for(let i=0;i<steps&&!s.ended;i++){if(s.mode==='run'&&s.t>=duration(s)){end(s);break;}
   advanceOtherIsland(s);s.stage=stage(s);for(const b of s.buildings.filter(b=>b.progress<1).slice(0,2)){b.progress=Math.min(1,b.progress+1/buildingSpec(s,b.type).time);if(b.progress>=1-1e-9){b.progress=1;b.completedAt=s.t+1;}}
-  const v=metrics(s),cashBefore=s.money;s.money=clamp(s.money+(v.income-v.upkeep)/MONTH,0,1e8);
+  const v=metrics(s),cashBefore=s.money;s.money=clamp(s.money+(v.income-v.upkeep)/MONTH,0,1e12);
   // A small harvest pauses the shortage clock; sustainable income or a month's reserve clears it.
   if(s.scoringV===2&&s.mode==='run'){const loss=v.upkeep-v.income;if(loss<=0||cashBefore>=loss||s.money>=loss)s.cashStress=0;else if(s.money===0)s.cashStress=Math.min(CASH_STRESS_LIMIT,s.cashStress+1);}
   const target=s.cozyV===1?v.targetSat:s.t<MONTH?Math.max(78,v.targetSat):v.targetSat;s.sat+=clamp(target-s.sat,-.12,.12);
@@ -225,7 +225,7 @@ export function parseSave(text,dokdoRegion=false){if(typeof text!=='string'||tex
  if(s?.townName!==undefined&&!validTownName(s.townName))throw Error('마을 이름은 1~5글자여야 해요.');
  const num=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
  const validConditions=h=>h&&Array.isArray(h.reasons)&&h.reasons.length<=Object.keys(TIER_CAPS).length&&new Set(h.reasons).size===h.reasons.length&&h.reasons.every(k=>Object.hasOwn(TIER_CAPS,k)&&TIER_CAPS[k]===h.cap)&&h.cap===(h.reasons.length?TIER_CAPS[h.reasons[0]]:1000);
- if(!s||s.v!==VERSION||s.rule!==RULE||!['run','free'].includes(s.mode)||!num(s.t,0,s.mode==='run'?duration(s):1e8)||!Number.isInteger(s.t)||!num(s.carry,0,1)||!num(s.money,0,1e8)||!Number.isInteger(s.pop)||!num(s.pop,0,10000)||!num(s.sat,0,100)||!Number.isInteger(s.stage)||!num(s.stage,0,3)||typeof s.paused!=='boolean'||typeof s.ended!=='boolean'||!Array.isArray(s.buildings)||s.buildings.length>SIZE*SIZE||!Array.isArray(s.hist)||s.hist.length>(s.runMonths??12))throw Error('저장 내용이 올바르지 않아요.');
+ if(!s||s.v!==VERSION||s.rule!==RULE||!['run','free'].includes(s.mode)||!num(s.t,0,s.mode==='run'?duration(s):1e8)||!Number.isInteger(s.t)||!num(s.carry,0,1)||!num(s.money,0,1e12)||!Number.isInteger(s.pop)||!num(s.pop,0,10000)||!num(s.sat,0,100)||!Number.isInteger(s.stage)||!num(s.stage,0,3)||typeof s.paused!=='boolean'||typeof s.ended!=='boolean'||!Array.isArray(s.buildings)||s.buildings.length>SIZE*SIZE||!Array.isArray(s.hist)||s.hist.length>(s.runMonths??12))throw Error('저장 내용이 올바르지 않아요.');
  if(s.populationPeak!==undefined&&(!Number.isInteger(s.populationPeak)||!num(s.populationPeak,s.pop,10000)))throw Error('인구 성장 기록을 확인해 주세요.');
  if(s.ecoGuideSeen!==undefined&&typeof s.ecoGuideSeen!=='boolean')throw Error('친환경 안내 기록을 확인해 주세요.');
  if(s.placementHintsShown!==undefined&&(!Number.isInteger(s.placementHintsShown)||!num(s.placementHintsShown,0,2)))throw Error('자리 안내 기록을 확인해 주세요.');
@@ -241,8 +241,8 @@ export function parseSave(text,dokdoRegion=false){if(typeof text!=='string'||tex
  if(!s.landscape||s.landscape.version!==1||!Array.isArray(s.landscape.cleared)||s.landscape.cleared.length>324||new Set(s.landscape.cleared).size!==s.landscape.cleared.length||s.landscape.cleared.some(k=>typeof k!=='string'||!/^\d{1,2},\d{1,2}$/.test(k)||!(s.cozyV===1?clearablePlot:naturalFeature)(...k.split(',').map(Number))||k!==k.split(',').map(Number).join(',')))throw Error('조경 기록이 올바르지 않아요.');
  for(const b of s.buildings)if(b?.plantedAt!==undefined&&(!isGarden(b)||!num(b.plantedAt,0,s.t)))throw Error('식물 성장 기록이 올바르지 않아요.');
  const occupied=new Set(),ids=new Set();for(const b of s.buildings){if(!b||!Object.hasOwn(TYPES,b.type)||!Number.isSafeInteger(b.id)||b.id<1||ids.has(b.id)||!Number.isInteger(b.x)||!Number.isInteger(b.y)||!num(b.progress,0,1)||typeof b.starter!=='boolean'||!Array.isArray(b.opts)||b.opts.length>2||new Set(b.opts).size!==b.opts.length||b.opts.some(o=>!Object.hasOwn(OPTIONS,o)))throw Error('시설 정보가 올바르지 않아요.');
-  if(b.paidCost!==undefined&&(!Number.isInteger(b.paidCost)||!num(b.paidCost,0,1e8)))throw Error('건설비 기록이 올바르지 않아요.');
-  if(b.harborOriginalCost!==undefined&&(b.type!=='harbor'||!Number.isInteger(b.harborOriginalCost)||!num(b.harborOriginalCost,b.paidCost??0,1e8)))throw Error('항구 보정 기록을 확인해 주세요.');
+  if(b.paidCost!==undefined&&(!Number.isInteger(b.paidCost)||!num(b.paidCost,0,1e12)))throw Error('건설비 기록이 올바르지 않아요.');
+  if(b.harborOriginalCost!==undefined&&(b.type!=='harbor'||!Number.isInteger(b.harborOriginalCost)||!num(b.harborOriginalCost,b.paidCost??0,1e12)))throw Error('항구 보정 기록을 확인해 주세요.');
   if(b.paint!==undefined&&(!validPaint(b.paint)||!PAINTABLE.has(b.type)))throw Error('건물 색을 확인해 주세요.');
   if(b.dir!==undefined&&(!validDirection(b.dir)||!rotatable(b.type)))throw Error('시설 방향이 올바르지 않아요.');
   if(b.completedAt!==undefined&&(!Number.isInteger(b.completedAt)||!num(b.completedAt,0,Math.max(s.t,0))||b.progress<1))throw Error('완공 기록이 올바르지 않아요.');if(b.moved!==undefined&&(typeof b.moved!=='boolean'||b.starter))throw Error('재배치 기록이 올바르지 않아요.');if(b.closed!==undefined&&(b.closed!==true||b.progress<1))throw Error('휴업 기록이 올바르지 않아요.');
