@@ -36,6 +36,7 @@
     .control{margin-top:19px}.control-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#d8e2f5;margin-bottom:9px}.value{font:11px var(--mono);color:var(--cyan)}
     input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
     .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:17px;font-size:12px;color:#d8e2f5}
+    .editor{margin-top:14px;padding:12px;background:rgba(8,14,27,.55);border:1px solid var(--line);border-radius:12px}.editor-title{font-size:11px;font-weight:800;letter-spacing:.1em;color:#a9b9d5;margin-bottom:10px}.editor-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;font-size:11px;color:#d8e2f5}.editor-row input[type=color]{width:38px;height:26px;padding:2px;background:#202c45;border:1px solid #34435f;border-radius:6px}.editor-row input[type=range]{width:112px}.selected-name{font:10px var(--mono);color:var(--cyan)}button:disabled{opacity:.4;cursor:not-allowed}
     .switch{appearance:none;width:36px;height:20px;background:#34415b;border-radius:20px;position:relative;cursor:pointer;transition:.2s}.switch:checked{background:#218f88}.switch:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch:checked:before{transform:translateX(16px)}
     .divider{height:1px;background:var(--line);margin:17px 0}.hint{font-size:11px;line-height:1.6;color:#8494b1;margin:12px 1px 0}
     .metrics{position:fixed;z-index:2;right:22px;bottom:22px;display:grid;grid-template-columns:repeat(3,minmax(92px,1fr));gap:8px}
@@ -60,12 +61,22 @@
       <button class="primary" id="addSphere">＋ 구 생성</button>
       <button id="addStack">▦ 큐브 5개</button>
       <button id="addTower">▤ 타워 생성</button>
+      <button id="addCylinder">⬭ 원기둥</button>
+      <button id="addCone">△ 원뿔</button>
+      <button id="addCapsule">⬮ 캡슐</button>
+    </div>
+    <div class="editor">
+      <div class="editor-title">OBJECT EDITOR <span class="selected-name" id="selectedName">선택된 물체 없음</span></div>
+      <div class="editor-row"><label for="objectScale">크기</label><input id="objectScale" type="range" min=".4" max="2.2" step=".05" value="1" disabled></div>
+      <div class="editor-row"><label for="objectDensity">밀도</label><input id="objectDensity" type="range" min=".2" max="5" step=".1" value="1" disabled></div>
+      <div class="editor-row"><label for="objectColor">색상</label><input id="objectColor" type="color" value="#5eead4" disabled></div>
+      <button class="wide" id="deleteSelected" disabled>선택한 물체 삭제</button>
     </div>
     <div class="divider"></div>
     <div class="section-title"><span>WORLD SETTINGS</span><span>02 / 03</span></div>
     <div class="control">
       <div class="control-head"><label for="gravity">중력 가속도</label><span class="value" id="gravityValue">−9.81 m/s²</span></div>
-      <input id="gravity" type="range" min="-25" max="0" step="0.01" value="-9.81">
+      <input id="gravity" type="range" min="0" max="25" step="0.01" value="9.81">
     </div>
     <div class="control">
       <div class="control-head"><label for="bounce">반발 계수</label><span class="value" id="bounceValue">0.35</span></div>
@@ -104,7 +115,8 @@
     const $ = (id) => document.getElementById(id);
     const canvas = $("scene");
     let renderer, scene, camera, controls, world;
-    let paused = false, singleStep = false, bodies = [], colliders = [];
+    let paused = false, singleStep = false, bodies = [], selected = null, dragState = null;
+    let keyLight, floorMesh;
     let bounce = 0.35, friction = 0.65, lastTime = performance.now(), frameCount = 0, fpsTime = 0, currentFps = 0;
     const clock = new THREE.Clock();
     const tempPosition = new THREE.Vector3();
@@ -145,7 +157,7 @@
 
       scene.add(new THREE.HemisphereLight(0x9bbdff, 0x172035, 1.6));
       const key = new THREE.DirectionalLight(0xffffff, 3.2);
-      key.position.set(-5, 12, 7); key.castShadow = true;
+      key.position.set(-5, 12, 7); key.castShadow = true; keyLight = key;
       key.shadow.mapSize.set(2048,2048);
       key.shadow.camera.left = -12; key.shadow.camera.right = 12;
       key.shadow.camera.top = 15; key.shadow.camera.bottom = -10;
@@ -156,7 +168,7 @@
       const axes = new THREE.AxesHelper(2.2); axes.position.set(-6,.02,-6); scene.add(axes);
 
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(30,30), new THREE.MeshStandardMaterial({color:0x111b2c,roughness:.82,metalness:.12}));
-      floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+      floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; floorMesh = floor; scene.add(floor);
     }
 
     function setupPhysics() {
@@ -174,6 +186,15 @@
       if (kind === "sphere") {
         geometry = new THREE.SphereGeometry(size*.72,28,20);
         colliderDesc = RAPIER.ColliderDesc.ball(size*.72);
+      } else if (kind === "cylinder") {
+        geometry = new THREE.CylinderGeometry(size*.68,size*.68,size*1.5,32);
+        colliderDesc = RAPIER.ColliderDesc.cylinder(size*.75,size*.68);
+      } else if (kind === "cone") {
+        geometry = new THREE.ConeGeometry(size*.78,size*1.55,32);
+        colliderDesc = RAPIER.ColliderDesc.cone(size*.775,size*.78);
+      } else if (kind === "capsule") {
+        geometry = new THREE.CapsuleGeometry(size*.48,size*.9,8,16);
+        colliderDesc = RAPIER.ColliderDesc.capsule(size*.45,size*.48);
       } else {
         geometry = new THREE.BoxGeometry(size*1.55,size*1.55,size*1.55);
         colliderDesc = RAPIER.ColliderDesc.cuboid(size*.775,size*.775,size*.775);
@@ -188,12 +209,26 @@
         .setAngularDamping(.12);
       const rb = world.createRigidBody(rbDesc);
       const collider = world.createCollider(colliderDesc.setFriction(friction).setRestitution(bounce).setDensity(1),rb);
-      bodies.push({rb,mesh,kind,collider});
+      bodies.push({rb,mesh,kind,collider,baseScale:1,density:1});
       $("bodyCount").textContent = bodies.length;
       return rb;
     }
 
+    function selectBody(item) {
+      selected = item;
+      const active = !!item;
+      $("selectedName").textContent = item ? item.kind.toUpperCase() : "선택된 물체 없음";
+      ["objectScale","objectDensity","objectColor","deleteSelected"].forEach(id=>$(id).disabled=!active);
+      if (item) {
+        $("objectScale").value = item.baseScale;
+        $("objectDensity").value = item.density;
+        $("objectColor").value = "#"+item.mesh.material.color.getHexString();
+      }
+      for (const body of bodies) body.mesh.material.emissive.setHex(body===item?0x173b42:0x000000);
+    }
+
     function clearBodies() {
+      selectBody(null);
       for (const item of bodies) { scene.remove(item.mesh); item.mesh.geometry.dispose(); item.mesh.material.dispose(); world.removeRigidBody(item.rb); }
       bodies = []; $("bodyCount").textContent = "0";
     }
@@ -265,15 +300,67 @@
       $("impulse").addEventListener("click",()=>{for(const item of bodies){item.rb.applyImpulse({x:(Math.random()-.5)*5,y:2+Math.random()*4,z:(Math.random()-.5)*5},true);item.rb.applyTorqueImpulse({x:Math.random()*2,y:Math.random()*2,z:Math.random()*2},true);}notify("모든 물체에 충격량을 적용했습니다.");});
       $("clear").addEventListener("click",()=>{clearBodies();notify("동적 물체를 제거했습니다.");});
       $("reset").addEventListener("click",()=>{setPaused(false);resetWorld();});
-      $("gravity").addEventListener("input",e=>{const v=Number(e.target.value);world.gravity.y=v;$("gravityValue").textContent=(v<0?"−":"")+Math.abs(v).toFixed(2)+" m/s²";});
+      $("gravity").addEventListener("input",e=>{const v=Number(e.target.value);world.gravity.y=-v;$("gravityValue").textContent="−"+v.toFixed(2)+" m/s²";});
       $("bounce").addEventListener("input",e=>{bounce=Number(e.target.value);$("bounceValue").textContent=bounce.toFixed(2);for(const item of bodies)item.collider.setRestitution(bounce);});
       $("friction").addEventListener("input",e=>{friction=Number(e.target.value);$("frictionValue").textContent=friction.toFixed(2);for(const item of bodies)item.collider.setFriction(friction);});
       $("wireframe").addEventListener("change",e=>{for(const item of bodies)item.mesh.material.wireframe=e.target.checked;});
-      $("shadows").addEventListener("change",e=>{renderer.shadowMap.enabled=e.target.checked;});
+      $("shadows").addEventListener("change",e=>{
+        const enabled=e.target.checked;
+        renderer.shadowMap.enabled=enabled;
+        keyLight.castShadow=enabled;
+        floorMesh.receiveShadow=enabled;
+        for(const item of bodies){item.mesh.castShadow=enabled;item.mesh.receiveShadow=enabled;}
+        renderer.shadowMap.needsUpdate=true;
+      });
+      $("addCylinder").addEventListener("click",()=>{addBody("cylinder");notify("원기둥을 생성했습니다.");});
+      $("addCone").addEventListener("click",()=>{addBody("cone");notify("원뿔을 생성했습니다.");});
+      $("addCapsule").addEventListener("click",()=>{addBody("capsule");notify("캡슐을 생성했습니다.");});
+      $("objectScale").addEventListener("input",e=>{if(!selected)return;const v=Number(e.target.value);selected.baseScale=v;selected.mesh.scale.setScalar(v);selected.collider.setScale({x:v,y:v,z:v},true);});
+      $("objectDensity").addEventListener("input",e=>{if(!selected)return;selected.density=Number(e.target.value);selected.collider.setDensity(selected.density);});
+      $("objectColor").addEventListener("input",e=>{if(selected)selected.mesh.material.color.set(e.target.value);});
+      $("deleteSelected").addEventListener("click",()=>{if(!selected)return;const item=selected;scene.remove(item.mesh);item.mesh.geometry.dispose();item.mesh.material.dispose();world.removeRigidBody(item.rb);bodies=bodies.filter(x=>x!==item);selectBody(null);$("bodyCount").textContent=bodies.length;notify("선택한 물체를 삭제했습니다.");});
       window.addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement)return;if(e.code==="Space"){e.preventDefault();setPaused(!paused);}if(e.key.toLowerCase()==="r"){$("reset").click();}if(e.key.toLowerCase()==="b")$("addBox").click();if(e.key.toLowerCase()==="s")$("addSphere").click();});
       let pointerDown=null;
-      canvas.addEventListener("pointerdown",e=>{pointerDown={x:e.clientX,y:e.clientY};});
-      canvas.addEventListener("pointerup",e=>{if(!pointerDown)return;const distance=Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y);if(distance<5)spawnAtPointer(e);pointerDown=null;});
+      const dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+      const dragHit=new THREE.Vector3();
+      canvas.addEventListener("pointerdown",e=>{
+        pointerDown={x:e.clientX,y:e.clientY};
+        const rect=canvas.getBoundingClientRect();
+        pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+        raycaster.setFromCamera(pointer,camera);
+        const hits=raycaster.intersectObjects(bodies.map(b=>b.mesh),false);
+        if(hits.length){
+          const item=bodies.find(b=>b.mesh===hits[0].object);
+          selectBody(item);
+          dragPlane.constant=item.rb.translation().y;
+          if(raycaster.ray.intersectPlane(dragPlane,dragHit)){
+            dragState={item,offset:new THREE.Vector3(item.rb.translation().x,item.rb.translation().y,item.rb.translation().z).sub(dragHit)};
+            controls.enabled=false;
+          }
+        } else selectBody(null);
+      });
+      canvas.addEventListener("pointermove",e=>{
+        if(!dragState)return;
+        const rect=canvas.getBoundingClientRect();
+        pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+        raycaster.setFromCamera(pointer,camera);
+        if(raycaster.ray.intersectPlane(dragPlane,dragHit)){
+          const p=dragHit.clone().add(dragState.offset);
+          dragState.item.rb.setTranslation({x:p.x,y:p.y,z:p.z},true);
+          dragState.item.rb.setLinvel({x:0,y:0,z:0},true);
+          dragState.item.rb.setAngvel({x:0,y:0,z:0},true);
+          updateObjects();
+        }
+      });
+      const stopDrag=()=>{dragState=null;controls.enabled=true;};
+      canvas.addEventListener("pointerup",e=>{
+        if(!pointerDown)return;
+        const distance=Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y);
+        if(dragState)stopDrag();
+        else if(distance<5 && !selected)spawnAtPointer(e);
+        pointerDown=null;
+      });
+      canvas.addEventListener("pointercancel",stopDrag);
       window.addEventListener("resize",()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));});
     }
 
