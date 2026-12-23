@@ -28,13 +28,13 @@ class MainActivity : Activity() {
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            cacheMode = WebSettings.LOAD_DEFAULT
+            cacheMode = WebSettings.LOAD_NO_CACHE
             allowFileAccess = false
             allowContentAccess = false
             mediaPlaybackRequiresUserGesture = true
         }
         setContentView(webView)
-        webView.loadUrl("file:///android_asset/index.html")
+        webView.loadUrl("https://a01072790165-maker.github.io/learning-games-extra/physics-lab-3d/")
     }
 
     @Deprecated("Deprecated in Android API")
