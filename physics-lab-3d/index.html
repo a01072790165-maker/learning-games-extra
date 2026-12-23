@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Three.js와 Rapier 물리 엔진으로 중력, 충돌, 강체 운동을 실험하는 3D 물리 실험실">
+  <title>PHYSICS LAB 3D | 실시간 물리 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.17.3/+esm"
+      }
+    }
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#090e1b;--panel:rgba(17,25,44,.88);--line:rgba(160,184,230,.15);--muted:#91a0bc;--text:#edf3ff;--cyan:#5eead4;--blue:#7aa2ff;--mono:"IBM Plex Mono",monospace}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Pretendard,system-ui,sans-serif}
+    #scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+    .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(5,8,17,.42) 100%)}
+    .topbar{position:fixed;z-index:2;left:22px;right:22px;top:18px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+    .brand,.status{pointer-events:auto;background:rgba(10,16,31,.76);border:1px solid var(--line);backdrop-filter:blur(16px);border-radius:14px;padding:11px 15px}
+    .brand{display:flex;align-items:center;gap:11px}.brand-mark{width:29px;height:29px;border-radius:9px;background:linear-gradient(135deg,#5eead4,#6585ff);display:grid;place-items:center;color:#07121c;font-weight:900;font-size:17px}
+    .brand-name{font-size:13px;font-weight:800;letter-spacing:.13em}.brand-sub{font:10px var(--mono);color:var(--muted);margin-top:2px;letter-spacing:.08em}
+    .status{display:flex;align-items:center;gap:8px;font:11px var(--mono);color:#c7d3e9}.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .panel{position:fixed;z-index:2;top:86px;left:22px;width:272px;max-height:calc(100vh - 112px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;backdrop-filter:blur(18px);box-shadow:0 18px 55px #0005;scrollbar-width:thin;scrollbar-color:#34415d transparent}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px;font-size:11px;font-weight:800;letter-spacing:.13em;color:#a9b9d5}.section-title span:last-child{font:10px var(--mono);color:#657694}
+    .button-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    button{font:600 12px Pretendard,system-ui,sans-serif;color:var(--text);background:#202c45;border:1px solid #34435f;border-radius:10px;padding:11px 10px;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+    button:hover{background:#2b3b5b;border-color:#607ba9}button:active{transform:translateY(1px)}button.primary{background:linear-gradient(135deg,#1a9d91,#536fe5);border:0;color:#06141b}button.primary:hover{filter:brightness(1.12)}button.wide{grid-column:1/-1}
+    .control{margin-top:19px}.control-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#d8e2f5;margin-bottom:9px}.value{font:11px var(--mono);color:var(--cyan)}
+    input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:17px;font-size:12px;color:#d8e2f5}
+    .switch{appearance:none;width:36px;height:20px;background:#34415b;border-radius:20px;position:relative;cursor:pointer;transition:.2s}.switch:checked{background:#218f88}.switch:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch:checked:before{transform:translateX(16px)}
+    .divider{height:1px;background:var(--line);margin:17px 0}.hint{font-size:11px;line-height:1.6;color:#8494b1;margin:12px 1px 0}
+    .metrics{position:fixed;z-index:2;right:22px;bottom:22px;display:grid;grid-template-columns:repeat(3,minmax(92px,1fr));gap:8px}
+    .metric{background:rgba(10,16,31,.76);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:12px;padding:11px 13px;min-width:94px}.metric-label{font:9px var(--mono);color:#8393b0;letter-spacing:.12em}.metric-value{font:600 18px var(--mono);margin-top:5px;color:#e7f1ff}
+    .help{position:fixed;z-index:2;right:22px;top:86px;background:rgba(10,16,31,.68);border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:#9aa9c2;font-size:11px;line-height:1.7;backdrop-filter:blur(12px)}kbd{font:10px var(--mono);padding:2px 5px;border:1px solid #52617b;border-radius:4px;color:#dce8fa}
+    .toast{position:fixed;z-index:4;left:50%;bottom:28px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#15233a;border:1px solid #45617e;border-radius:10px;padding:10px 15px;font-size:12px;transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .loading{position:fixed;z-index:5;inset:0;display:grid;place-items:center;background:#090e1b;transition:opacity .5s}.loading.hidden{opacity:0;pointer-events:none}.loader-box{text-align:center}.loader-ring{width:42px;height:42px;margin:0 auto 16px;border:2px solid #263550;border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}.loader-title{font:600 12px var(--mono);letter-spacing:.16em}.loader-sub{font-size:11px;color:#71819d;margin-top:7px}@keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:700px){.topbar{left:12px;right:12px;top:12px}.brand,.status{padding:9px 11px}.brand-sub{display:none}.panel{left:12px;top:68px;width:min(245px,calc(100vw - 24px));max-height:calc(100vh - 190px);padding:13px}.help{display:none}.metrics{left:12px;right:12px;bottom:12px;grid-template-columns:repeat(3,1fr)}.metric{min-width:0;padding:9px}.metric-value{font-size:15px}.metric-label{font-size:8px}}
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="실시간 3D 물리 시뮬레이션 장면"></canvas>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">P</div><div><div class="brand-name">PHYSICS LAB 3D</div><div class="brand-sub">REALTIME RIGID BODY SIMULATOR</div></div></div>
+    <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">ENGINE ONLINE</span></div>
+  </header>
+  <aside class="panel">
+    <div class="section-title"><span>OBJECT GENERATOR</span><span>01 / 03</span></div>
+    <div class="button-grid">
+      <button class="primary" id="addBox">＋ 큐브 생성</button>
+      <button class="primary" id="addSphere">＋ 구 생성</button>
+      <button id="addStack">▦ 큐브 5개</button>
+      <button id="addTower">▤ 타워 생성</button>
+    </div>
+    <div class="divider"></div>
+    <div class="section-title"><span>WORLD SETTINGS</span><span>02 / 03</span></div>
+    <div class="control">
+      <div class="control-head"><label for="gravity">중력 가속도</label><span class="value" id="gravityValue">−9.81 m/s²</span></div>
+      <input id="gravity" type="range" min="-25" max="0" step="0.01" value="-9.81">
+    </div>
+    <div class="control">
+      <div class="control-head"><label for="bounce">반발 계수</label><span class="value" id="bounceValue">0.35</span></div>
+      <input id="bounce" type="range" min="0" max="1" step="0.01" value="0.35">
+    </div>
+    <div class="control">
+      <div class="control-head"><label for="friction">마찰 계수</label><span class="value" id="frictionValue">0.65</span></div>
+      <input id="friction" type="range" min="0" max="2" step="0.01" value="0.65">
+    </div>
+    <div class="toggle-row"><label for="wireframe">와이어프레임 모드</label><input class="switch" id="wireframe" type="checkbox"></div>
+    <div class="toggle-row"><label for="shadows">그림자 렌더링</label><input class="switch" id="shadows" type="checkbox" checked></div>
+    <div class="divider"></div>
+    <div class="section-title"><span>SIMULATION</span><span>03 / 03</span></div>
+    <div class="button-grid">
+      <button id="pause">Ⅱ 일시정지</button>
+      <button id="step">▶ 1 프레임</button>
+      <button id="impulse">↗ 충격량 적용</button>
+      <button id="clear">⌫ 물체 제거</button>
+      <button class="wide" id="reset">↻ 실험 초기화</button>
+    </div>
+    <p class="hint">마우스 드래그로 회전, 휠로 확대/축소할 수 있습니다. 빈 공간을 클릭하면 해당 위치에 물체가 생성됩니다.</p>
+  </aside>
+  <div class="help"><kbd>SPACE</kbd> 일시정지　<kbd>R</kbd> 초기화<br><kbd>B</kbd> 큐브　<kbd>S</kbd> 구 생성</div>
+  <section class="metrics" aria-label="시뮬레이션 통계">
+    <div class="metric"><div class="metric-label">RIGID BODIES</div><div class="metric-value" id="bodyCount">0</div></div>
+    <div class="metric"><div class="metric-label">FRAME RATE</div><div class="metric-value" id="fps">0</div></div>
+    <div class="metric"><div class="metric-label">PHYSICS STEP</div><div class="metric-value" id="stepTime">0.0 ms</div></div>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="loading" id="loading"><div class="loader-box"><div class="loader-ring"></div><div class="loader-title">INITIALIZING PHYSICS CORE</div><div class="loader-sub">3D 렌더러와 물리 월드를 준비하고 있습니다.</div></div></div>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import RAPIER from "@dimforge/rapier3d-compat";
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("scene");
+    let renderer, scene, camera, controls, world;
+    let paused = false, singleStep = false, bodies = [], colliders = [];
+    let bounce = 0.35, friction = 0.65, lastTime = performance.now(), frameCount = 0, fpsTime = 0, currentFps = 0;
+    const clock = new THREE.Clock();
+    const tempPosition = new THREE.Vector3();
+    const tempQuaternion = new THREE.Quaternion();
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const materials = [
+      new THREE.MeshStandardMaterial({color:0x5eead4,metalness:.28,roughness:.28}),
+      new THREE.MeshStandardMaterial({color:0x7797ff,metalness:.32,roughness:.25}),
+      new THREE.MeshStandardMaterial({color:0xffb86b,metalness:.2,roughness:.34}),
+      new THREE.MeshStandardMaterial({color:0xc69aff,metalness:.24,roughness:.3}),
+      new THREE.MeshStandardMaterial({color:0xff7895,metalness:.2,roughness:.3})
+    ];
+
+    function notify(message) {
+      const el = $("toast"); el.textContent = message; el.classList.add("show");
+      clearTimeout(notify.timer); notify.timer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function setupRenderer() {
+      renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:"high-performance"});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x090e1b);
+      scene.fog = new THREE.FogExp2(0x090e1b, 0.022);
+      camera = new THREE.PerspectiveCamera(48, window.innerWidth/window.innerHeight, .1, 150);
+      camera.position.set(10, 9, 13);
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 2, 0); controls.enableDamping = true; controls.dampingFactor = .06;
+      controls.minDistance = 5; controls.maxDistance = 35; controls.maxPolarAngle = Math.PI*.49;
+
+      scene.add(new THREE.HemisphereLight(0x9bbdff, 0x172035, 1.6));
+      const key = new THREE.DirectionalLight(0xffffff, 3.2);
+      key.position.set(-5, 12, 7); key.castShadow = true;
+      key.shadow.mapSize.set(2048,2048);
+      key.shadow.camera.left = -12; key.shadow.camera.right = 12;
+      key.shadow.camera.top = 15; key.shadow.camera.bottom = -10;
+      key.shadow.bias = -.00025; scene.add(key);
+      const rim = new THREE.PointLight(0x427dff, 28, 28); rim.position.set(7,5,-5); scene.add(rim);
+      const floorGrid = new THREE.GridHelper(30,30,0x365078,0x1b2b46);
+      floorGrid.position.y = .006; scene.add(floorGrid);
+      const axes = new THREE.AxesHelper(2.2); axes.position.set(-6,.02,-6); scene.add(axes);
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(30,30), new THREE.MeshStandardMaterial({color:0x111b2c,roughness:.82,metalness:.12}));
+      floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+    }
+
+    function setupPhysics() {
+      world = new RAPIER.World({x:0,y:-9.81,z:0});
+      world.timestep = 1/60;
+      const ground = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+      world.createCollider(RAPIER.ColliderDesc.cuboid(15,.1,15).setTranslation(0,-.11,0).setFriction(friction).setRestitution(bounce),ground);
+    }
+
+    function addBody(kind="box", position={x:(Math.random()-.5)*2,y:5+Math.random()*2,z:(Math.random()-.5)*2}, options={}) {
+      if (bodies.length >= 180) { notify("물체는 최대 180개까지 생성할 수 있습니다."); return null; }
+      const size = options.size ?? (.55 + Math.random()*.25);
+      const material = materials[Math.floor(Math.random()*materials.length)].clone();
+      let geometry, colliderDesc;
+      if (kind === "sphere") {
+        geometry = new THREE.SphereGeometry(size*.72,28,20);
+        colliderDesc = RAPIER.ColliderDesc.ball(size*.72);
+      } else {
+        geometry = new THREE.BoxGeometry(size*1.55,size*1.55,size*1.55);
+        colliderDesc = RAPIER.ColliderDesc.cuboid(size*.775,size*.775,size*.775);
+      }
+      material.wireframe = $("wireframe").checked;
+      const mesh = new THREE.Mesh(geometry,material);
+      mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
+      const rbDesc = RAPIER.RigidBodyDesc.dynamic()
+        .setTranslation(position.x,position.y,position.z)
+        .setCanSleep(true)
+        .setLinearDamping(.08)
+        .setAngularDamping(.12);
+      const rb = world.createRigidBody(rbDesc);
+      const collider = world.createCollider(colliderDesc.setFriction(friction).setRestitution(bounce).setDensity(1),rb);
+      bodies.push({rb,mesh,kind,collider});
+      $("bodyCount").textContent = bodies.length;
+      return rb;
+    }
+
+    function clearBodies() {
+      for (const item of bodies) { scene.remove(item.mesh); item.mesh.geometry.dispose(); item.mesh.material.dispose(); world.removeRigidBody(item.rb); }
+      bodies = []; $("bodyCount").textContent = "0";
+    }
+
+    function resetWorld() {
+      clearBodies();
+      for (let i=0;i<3;i++) addBody("box",{x:(i-1)*1.7,y:2.5+i*1.65,z:0},{size:.72});
+      for (let i=0;i<3;i++) addBody("sphere",{x:(i-1)*1.8,y:7.8,z:1.8},{size:.7});
+      camera.position.set(10,9,13); controls.target.set(0,2,0); controls.update();
+      notify("초기 실험 환경을 불러왔습니다.");
+    }
+
+    function setPaused(value) {
+      paused = value; $("pause").textContent = paused ? "▶ 시뮬레이션 재개" : "Ⅱ 일시정지";
+      $("statusText").textContent = paused ? "SIMULATION PAUSED" : "ENGINE ONLINE";
+      $("statusDot").style.background = paused ? "#f5bd68" : "var(--cyan)";
+      $("statusDot").style.boxShadow = paused ? "0 0 12px #f5bd68" : "0 0 12px var(--cyan)";
+    }
+
+    function updateObjects() {
+      for (const item of bodies) {
+        const p = item.rb.translation(), q = item.rb.rotation();
+        item.mesh.position.set(p.x,p.y,p.z);
+        item.mesh.quaternion.set(q.x,q.y,q.z,q.w);
+      }
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const delta = Math.min((now-lastTime)/1000,.05); lastTime = now;
+      controls.update();
+      let physicsMs = 0;
+      if (!paused || singleStep) {
+        const start = performance.now();
+        world.timestep = 1/60;
+        world.step();
+        physicsMs = performance.now()-start;
+        updateObjects();
+        singleStep = false;
+      }
+      renderer.render(scene,camera);
+      frameCount++; fpsTime += delta;
+      if (fpsTime >= .5) {
+        currentFps = Math.round(frameCount/fpsTime); frameCount=0; fpsTime=0;
+        $("fps").textContent = currentFps;
+      }
+      $("stepTime").textContent = physicsMs.toFixed(2)+" ms";
+    }
+
+    function spawnAtPointer(event) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX-rect.left)/rect.width)*2-1;
+      pointer.y = -((event.clientY-rect.top)/rect.height)*2+1;
+      raycaster.setFromCamera(pointer,camera);
+      const groundPlane = new THREE.Plane(new THREE.Vector3(0,1,0),0);
+      const hit = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(groundPlane,hit) && hit.length() < 13) {
+        addBody(Math.random()>.5?"box":"sphere",{x:hit.x,y:5+Math.random()*1.5,z:hit.z});
+      }
+    }
+
+    function bindUI() {
+      $("addBox").addEventListener("click",()=>{addBody("box");notify("큐브를 생성했습니다.");});
+      $("addSphere").addEventListener("click",()=>{addBody("sphere");notify("구를 생성했습니다.");});
+      $("addStack").addEventListener("click",()=>{for(let i=0;i<5;i++)addBody("box",{x:(Math.random()-.5)*.5,y:3+i*1.15,z:(Math.random()-.5)*.5},{size:.62});notify("큐브 5개를 추가했습니다.");});
+      $("addTower").addEventListener("click",()=>{for(let y=0;y<6;y++)for(let x=0;x<3;x++)addBody("box",{x:(x-1)*.82,y:1+y*.83,z:0},{size:.52});notify("타워 구조물을 생성했습니다.");});
+      $("pause").addEventListener("click",()=>setPaused(!paused));
+      $("step").addEventListener("click",()=>{if(!paused)setPaused(true);singleStep=true;});
+      $("impulse").addEventListener("click",()=>{for(const item of bodies){item.rb.applyImpulse({x:(Math.random()-.5)*5,y:2+Math.random()*4,z:(Math.random()-.5)*5},true);item.rb.applyTorqueImpulse({x:Math.random()*2,y:Math.random()*2,z:Math.random()*2},true);}notify("모든 물체에 충격량을 적용했습니다.");});
+      $("clear").addEventListener("click",()=>{clearBodies();notify("동적 물체를 제거했습니다.");});
+      $("reset").addEventListener("click",()=>{setPaused(false);resetWorld();});
+      $("gravity").addEventListener("input",e=>{const v=Number(e.target.value);world.gravity.y=v;$("gravityValue").textContent=(v<0?"−":"")+Math.abs(v).toFixed(2)+" m/s²";});
+      $("bounce").addEventListener("input",e=>{bounce=Number(e.target.value);$("bounceValue").textContent=bounce.toFixed(2);for(const item of bodies)item.collider.setRestitution(bounce);});
+      $("friction").addEventListener("input",e=>{friction=Number(e.target.value);$("frictionValue").textContent=friction.toFixed(2);for(const item of bodies)item.collider.setFriction(friction);});
+      $("wireframe").addEventListener("change",e=>{for(const item of bodies)item.mesh.material.wireframe=e.target.checked;});
+      $("shadows").addEventListener("change",e=>{renderer.shadowMap.enabled=e.target.checked;});
+      window.addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement)return;if(e.code==="Space"){e.preventDefault();setPaused(!paused);}if(e.key.toLowerCase()==="r"){$("reset").click();}if(e.key.toLowerCase()==="b")$("addBox").click();if(e.key.toLowerCase()==="s")$("addSphere").click();});
+      let pointerDown=null;
+      canvas.addEventListener("pointerdown",e=>{pointerDown={x:e.clientX,y:e.clientY};});
+      canvas.addEventListener("pointerup",e=>{if(!pointerDown)return;const distance=Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y);if(distance<5)spawnAtPointer(e);pointerDown=null;});
+      window.addEventListener("resize",()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));});
+    }
+
+    async function main() {
+      try {
+        await RAPIER.init();
+        setupRenderer(); setupPhysics(); bindUI(); resetWorld();
+        $("loading").classList.add("hidden");
+        requestAnimationFrame(animate);
+      } catch (error) {
+        console.error("Physics Lab initialization failed:",error);
+        $("loading").querySelector(".loader-title").textContent="ENGINE INITIALIZATION FAILED";
+        $("loading").querySelector(".loader-sub").textContent="인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.";
+        $("statusText").textContent="ENGINE ERROR";
+        $("statusDot").style.background="#ff647c";
+      }
+    }
+    main();
+  </script>
+</body>
+</html>
