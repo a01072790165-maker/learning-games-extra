@@ -34,7 +34,9 @@ class MainActivity : Activity() {
             mediaPlaybackRequiresUserGesture = true
         }
         setContentView(webView)
-        webView.loadUrl("https://a01072790165-maker.github.io/learning-games-extra/physics-lab-3d/")
+        // Add a unique query on every launch so Android WebView never reuses an old GitHub Pages document.
+        webView.clearCache(true)
+        webView.loadUrl("https://a01072790165-maker.github.io/learning-games-extra/physics-lab-3d/?v=${System.currentTimeMillis()}")
     }
 
     @Deprecated("Deprecated in Android API")
