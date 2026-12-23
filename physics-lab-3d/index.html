@@ -37,6 +37,7 @@
     .control{margin-top:19px}.control-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#d8e2f5;margin-bottom:9px}.value{font:11px var(--mono);color:var(--cyan)}
     input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
     .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:17px;font-size:12px;color:#d8e2f5}
+    .axis-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}.axis-tools button{padding:8px 4px;font-size:10px}.axis-tools button.active{background:#176e70;border-color:#5eead4;color:#eafffb}
     .editor{margin-top:14px;padding:12px;background:rgba(8,14,27,.55);border:1px solid var(--line);border-radius:12px}.editor-title{font-size:11px;font-weight:800;letter-spacing:.1em;color:#a9b9d5;margin-bottom:10px}.editor-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;font-size:11px;color:#d8e2f5}.editor-row input[type=color]{width:38px;height:26px;padding:2px;background:#202c45;border:1px solid #34435f;border-radius:6px}.editor-row input[type=range]{width:112px}.selected-name{font:10px var(--mono);color:var(--cyan)}button:disabled{opacity:.4;cursor:not-allowed}
     .switch{appearance:none;width:36px;height:20px;background:#34415b;border-radius:20px;position:relative;cursor:pointer;transition:.2s}.switch:checked{background:#218f88}.switch:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch:checked:before{transform:translateX(16px)}
     .divider{height:1px;background:var(--line);margin:17px 0}.hint{font-size:11px;line-height:1.6;color:#8494b1;margin:12px 1px 0}
@@ -78,6 +79,8 @@
       <div class="editor-row"><label for="posX">X</label><input id="posX" type="number" step=".1" value="0" disabled></div>
       <div class="editor-row"><label for="posY">Y</label><input id="posY" type="number" step=".1" value="0" disabled></div>
       <div class="editor-row"><label for="posZ">Z</label><input id="posZ" type="number" step=".1" value="0" disabled></div>
+      <div class="editor-title" style="margin-top:14px">MOVE AXIS</div>
+      <div class="axis-tools" id="axisTools"><button type="button" data-axis="free" class="active">자유</button><button type="button" data-axis="x">X축</button><button type="button" data-axis="y">Y축</button><button type="button" data-axis="z">Z축</button></div>
       <div class="editor-title" style="margin-top:14px">ROTATION (DEG)</div>
       <div class="editor-row"><label for="rotX">X</label><input id="rotX" type="range" min="-180" max="180" step="1" value="0" disabled></div>
       <div class="editor-row"><label for="rotY">Y</label><input id="rotY" type="range" min="-180" max="180" step="1" value="0" disabled></div>
@@ -112,6 +115,7 @@
       <button id="impulse">↗ 충격량 적용</button>
       <button id="clear">⌫ 물체 제거</button>
       <button class="wide" id="reset">↻ 실험 초기화</button>
+      <button id="saveScene">장면 저장</button><button id="loadScene">장면 불러오기</button>
     </div>
     <p class="hint">마우스 드래그로 회전, 휠로 확대/축소할 수 있습니다. 빈 공간을 클릭하면 해당 위치에 물체가 생성됩니다.</p>
   </aside>
@@ -131,7 +135,7 @@
     const $ = (id) => document.getElementById(id);
     const canvas = $("scene");
     let renderer, scene, camera, controls, world;
-    let paused = false, singleStep = false, bodies = [], selected = null, dragState = null;
+    let paused = false, singleStep = false, bodies = [], selected = null, dragState = null, moveAxis = "free";
     let keyLight, floorMesh;
     let bounce = 0.35, friction = 0.65, lastTime = performance.now(), frameCount = 0, fpsTime = 0, currentFps = 0;
     const clock = new THREE.Clock();
@@ -281,6 +285,39 @@
       for (const body of bodies) body.mesh.material.emissive.setHex(body===item?0x173b42:0x000000);
     }
 
+    function saveScene() {
+      const data={version:1,gravity:world.gravity.y,bounce,friction,bodies:bodies.map(item=>{
+        const p=item.rb.translation(),q=item.rb.rotation();
+        return {kind:item.kind,position:{x:p.x,y:p.y,z:p.z},rotation:{x:q.x,y:q.y,z:q.z,w:q.w},size:item.size,scale:item.baseScale,density:item.density,color:"#"+item.mesh.material.color.getHexString()};
+      })};
+      try{localStorage.setItem("physics-lab-3d-scene",JSON.stringify(data));notify("현재 장면을 이 기기에 저장했습니다.");}
+      catch(error){notify("저장 공간이 부족해 장면을 저장하지 못했습니다.");}
+    }
+
+    function loadScene() {
+      let data;
+      try{data=JSON.parse(localStorage.getItem("physics-lab-3d-scene")||"null");}catch(error){data=null;}
+      if(!data||data.version!==1||!Array.isArray(data.bodies)){notify("저장된 장면이 없습니다.");return;}
+      clearBodies();
+      world.gravity.y=Number.isFinite(data.gravity)?data.gravity:-9.81;
+      bounce=Number.isFinite(data.bounce)?data.bounce:.35;
+      friction=Number.isFinite(data.friction)?data.friction:.65;
+      $("gravity").value=Math.abs(world.gravity.y);$("gravityValue").textContent="−"+Math.abs(world.gravity.y).toFixed(2)+" m/s²";
+      $("bounce").value=bounce;$("bounceValue").textContent=bounce.toFixed(2);
+      $("friction").value=friction;$("frictionValue").textContent=friction.toFixed(2);
+      for(const saved of data.bodies.slice(0,180)){
+        const rb=addBody(saved.kind,saved.position,{size:saved.size});if(!rb)continue;
+        const item=bodies[bodies.length-1];
+        item.baseScale=Number(saved.scale)||1;item.density=Number(saved.density)||1;
+        item.mesh.scale.setScalar(item.baseScale);
+        item.collider.setScale({x:item.baseScale,y:item.baseScale,z:item.baseScale},true);
+        item.collider.setDensity(item.density);
+        if(saved.color)item.mesh.material.color.set(saved.color);
+        if(saved.rotation)rb.setRotation(saved.rotation,true);
+      }
+      updateObjects();notify("저장된 장면을 불러왔습니다.");
+    }
+
     function clearBodies() {
       selectBody(null);
       for (const item of bodies) { scene.remove(item.mesh); item.mesh.geometry.dispose(); item.mesh.material.dispose(); world.removeRigidBody(item.rb); }
@@ -350,6 +387,14 @@
       $("addSphere").addEventListener("click",()=>{addBody("sphere");notify("구를 생성했습니다.");});
       $("addStack").addEventListener("click",()=>{for(let i=0;i<5;i++)addBody("box",{x:(Math.random()-.5)*.5,y:3+i*1.15,z:(Math.random()-.5)*.5},{size:.62});notify("큐브 5개를 추가했습니다.");});
       $("addTower").addEventListener("click",()=>{for(let y=0;y<6;y++)for(let x=0;x<3;x++)addBody("box",{x:(x-1)*.82,y:1+y*.83,z:0},{size:.52});notify("타워 구조물을 생성했습니다.");});
+      $("axisTools").addEventListener("click",e=>{
+        const button=e.target.closest("button[data-axis]");if(!button)return;
+        moveAxis=button.dataset.axis;
+        for(const b of $("axisTools").querySelectorAll("button"))b.classList.toggle("active",b===button);
+        notify(moveAxis==="free"?"자유 이동 모드":moveAxis.toUpperCase()+"축 이동 모드");
+      });
+      $("saveScene").addEventListener("click",saveScene);
+      $("loadScene").addEventListener("click",loadScene);
       $("pause").addEventListener("click",()=>setPaused(!paused));
       $("step").addEventListener("click",()=>{if(!paused)setPaused(true);singleStep=true;});
       $("impulse").addEventListener("click",()=>{for(const item of bodies){item.rb.applyImpulse({x:(Math.random()-.5)*5,y:2+Math.random()*4,z:(Math.random()-.5)*5},true);item.rb.applyTorqueImpulse({x:Math.random()*2,y:Math.random()*2,z:Math.random()*2},true);}notify("모든 물체에 충격량을 적용했습니다.");});
@@ -402,7 +447,7 @@
           camera.getWorldDirection(cameraNormal);
           dragPlane.setFromNormalAndCoplanarPoint(cameraNormal,objectPosition);
           if(raycaster.ray.intersectPlane(dragPlane,dragHit)){
-            dragState={item,offset:objectPosition.clone().sub(dragHit)};
+            dragState={item,offset:objectPosition.clone().sub(dragHit),startY:e.clientY,startPosition:objectPosition.clone()};
             controls.enabled=false;
           }
         } else selectBody(null);
@@ -412,14 +457,21 @@
         const rect=canvas.getBoundingClientRect();
         pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
         raycaster.setFromCamera(pointer,camera);
-        if(raycaster.ray.intersectPlane(dragPlane,dragHit)){
-          const p=dragHit.clone().add(dragState.offset);
-          dragState.item.rb.setTranslation({x:p.x,y:p.y,z:p.z},true);
-          dragState.item.rb.setLinvel({x:0,y:0,z:0},true);
-          dragState.item.rb.setAngvel({x:0,y:0,z:0},true);
-          updateObjects();
-          if(dragState.item===selected)syncTransformEditor(selected);
+        if(moveAxis==="y"){
+          dragHit.copy(dragState.startPosition);
+          dragHit.y+=(dragState.startY-e.clientY)*0.025;
+        }else{
+          if(!raycaster.ray.intersectPlane(dragPlane,dragHit))return;
+          dragHit.add(dragState.offset);
+          if(moveAxis==="x"){dragHit.y=dragState.startPosition.y;dragHit.z=dragState.startPosition.z;}
+          if(moveAxis==="z"){dragHit.x=dragState.startPosition.x;dragHit.y=dragState.startPosition.y;}
         }
+        const p=dragHit;
+        dragState.item.rb.setTranslation({x:p.x,y:p.y,z:p.z},true);
+        dragState.item.rb.setLinvel({x:0,y:0,z:0},true);
+        dragState.item.rb.setAngvel({x:0,y:0,z:0},true);
+        updateObjects();
+        if(dragState.item===selected)syncTransformEditor(selected);
       });
       const stopDrag=()=>{dragState=null;controls.enabled=true;};
       canvas.addEventListener("pointerup",e=>{
