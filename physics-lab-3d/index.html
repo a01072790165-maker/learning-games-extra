@@ -201,7 +201,7 @@
       }
       material.wireframe = $("wireframe").checked;
       const mesh = new THREE.Mesh(geometry,material);
-      mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
+      mesh.castShadow = $("shadows").checked; mesh.receiveShadow = $("shadows").checked; scene.add(mesh);
       const rbDesc = RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(position.x,position.y,position.z)
         .setCanSleep(true)
@@ -332,7 +332,7 @@
         if(hits.length){
           const item=bodies.find(b=>b.mesh===hits[0].object);
           selectBody(item);
-          dragPlane.constant=item.rb.translation().y;
+          dragPlane.constant=-item.rb.translation().y;
           if(raycaster.ray.intersectPlane(dragPlane,dragHit)){
             dragState={item,offset:new THREE.Vector3(item.rb.translation().x,item.rb.translation().y,item.rb.translation().z).sub(dragHit)};
             controls.enabled=false;
