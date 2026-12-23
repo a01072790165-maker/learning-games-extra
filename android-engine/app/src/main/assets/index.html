@@ -74,7 +74,19 @@
       <div class="editor-row"><label for="objectScale">크기</label><input id="objectScale" type="range" min=".4" max="2.2" step=".05" value="1" disabled></div>
       <div class="editor-row"><label for="objectDensity">밀도</label><input id="objectDensity" type="range" min=".2" max="5" step=".1" value="1" disabled></div>
       <div class="editor-row"><label for="objectColor">색상</label><input id="objectColor" type="color" value="#5eead4" disabled></div>
-      <button class="wide" id="deleteSelected" disabled>선택한 물체 삭제</button>
+      <div class="editor-title" style="margin-top:14px">POSITION (m)</div>
+      <div class="editor-row"><label for="posX">X</label><input id="posX" type="number" step=".1" value="0" disabled></div>
+      <div class="editor-row"><label for="posY">Y</label><input id="posY" type="number" step=".1" value="0" disabled></div>
+      <div class="editor-row"><label for="posZ">Z</label><input id="posZ" type="number" step=".1" value="0" disabled></div>
+      <div class="editor-title" style="margin-top:14px">ROTATION (DEG)</div>
+      <div class="editor-row"><label for="rotX">X</label><input id="rotX" type="range" min="-180" max="180" step="1" value="0" disabled></div>
+      <div class="editor-row"><label for="rotY">Y</label><input id="rotY" type="range" min="-180" max="180" step="1" value="0" disabled></div>
+      <div class="editor-row"><label for="rotZ">Z</label><input id="rotZ" type="range" min="-180" max="180" step="1" value="0" disabled></div>
+      <div class="button-grid" style="margin-top:10px">
+        <button id="duplicateSelected" disabled>⧉ 복제</button>
+        <button id="resetRotation" disabled>↺ 회전 초기화</button>
+      </div>
+      <button class="wide" id="deleteSelected" style="margin-top:8px" disabled>선택한 물체 삭제</button>
     </div>
     <div class="divider"></div>
     <div class="section-title"><span>WORLD SETTINGS</span><span>02 / 03</span></div>
@@ -218,15 +230,53 @@
       return rb;
     }
 
+    function syncTransformEditor(item) {
+      const p=item.rb.translation();
+      $("posX").value=p.x.toFixed(2); $("posY").value=p.y.toFixed(2); $("posZ").value=p.z.toFixed(2);
+      const euler=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(item.rb.rotation().x,item.rb.rotation().y,item.rb.rotation().z,item.rb.rotation().w),"XYZ");
+      $("rotX").value=Math.round(THREE.MathUtils.radToDeg(euler.x));
+      $("rotY").value=Math.round(THREE.MathUtils.radToDeg(euler.y));
+      $("rotZ").value=Math.round(THREE.MathUtils.radToDeg(euler.z));
+    }
+
+    function applySelectedRotation() {
+      if(!selected)return;
+      const euler=new THREE.Euler(
+        THREE.MathUtils.degToRad(Number($("rotX").value)),
+        THREE.MathUtils.degToRad(Number($("rotY").value)),
+        THREE.MathUtils.degToRad(Number($("rotZ").value)),"XYZ");
+      const q=new THREE.Quaternion().setFromEuler(euler);
+      selected.rb.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},true);
+      selected.rb.wakeUp(); updateObjects();
+    }
+
+    function duplicateSelectedBody() {
+      if(!selected)return;
+      const source=selected, p=source.rb.translation();
+      const rb=addBody(source.kind,{x:p.x+1.1,y:p.y+0.35,z:p.z+0.35},{size:.7});
+      if(!rb)return;
+      const copy=bodies[bodies.length-1];
+      copy.baseScale=source.baseScale; copy.density=source.density;
+      copy.mesh.scale.copy(source.mesh.scale);
+      copy.collider.setScale({x:source.baseScale,y:source.baseScale,z:source.baseScale},true);
+      copy.collider.setDensity(source.density);
+      copy.mesh.material.color.copy(source.mesh.material.color);
+      const q=source.rb.rotation();
+      copy.rb.setRotation(q,true);
+      selectBody(copy);
+      notify("물체와 회전·크기·색상·밀도를 복제했습니다.");
+    }
+
     function selectBody(item) {
       selected = item;
       const active = !!item;
       $("selectedName").textContent = item ? item.kind.toUpperCase() : "선택된 물체 없음";
-      ["objectScale","objectDensity","objectColor","deleteSelected"].forEach(id=>$(id).disabled=!active);
+      ["objectScale","objectDensity","objectColor","deleteSelected","duplicateSelected","resetRotation","posX","posY","posZ","rotX","rotY","rotZ"].forEach(id=>$(id).disabled=!active);
       if (item) {
         $("objectScale").value = item.baseScale;
         $("objectDensity").value = item.density;
         $("objectColor").value = "#"+item.mesh.material.color.getHexString();
+        syncTransformEditor(item);
       }
       for (const body of bodies) body.mesh.material.emissive.setHex(body===item?0x173b42:0x000000);
     }
@@ -323,6 +373,16 @@
       $("objectScale").addEventListener("input",e=>{if(!selected)return;const v=Number(e.target.value);selected.baseScale=v;selected.mesh.scale.setScalar(v);selected.collider.setScale({x:v,y:v,z:v},true);});
       $("objectDensity").addEventListener("input",e=>{if(!selected)return;selected.density=Number(e.target.value);selected.collider.setDensity(selected.density);});
       $("objectColor").addEventListener("input",e=>{if(selected)selected.mesh.material.color.set(e.target.value);});
+      ["rotX","rotY","rotZ"].forEach(id=>$(id).addEventListener("input",applySelectedRotation));
+      ["posX","posY","posZ"].forEach((id,index)=>$(id).addEventListener("change",e=>{
+        if(!selected)return;
+        const p=selected.rb.translation(), v=Number(e.target.value);
+        if(!Number.isFinite(v))return;
+        const next={x:p.x,y:p.y,z:p.z}; next[["x","y","z"][index]]=v;
+        selected.rb.setTranslation(next,true); selected.rb.wakeUp(); updateObjects(); syncTransformEditor(selected);
+      }));
+      $("duplicateSelected").addEventListener("click",duplicateSelectedBody);
+      $("resetRotation").addEventListener("click",()=>{if(!selected)return;selected.rb.setRotation({x:0,y:0,z:0,w:1},true);updateObjects();syncTransformEditor(selected);});
       $("deleteSelected").addEventListener("click",()=>{if(!selected)return;const item=selected;scene.remove(item.mesh);item.mesh.geometry.dispose();item.mesh.material.dispose();world.removeRigidBody(item.rb);bodies=bodies.filter(x=>x!==item);selectBody(null);$("bodyCount").textContent=bodies.length;notify("선택한 물체를 삭제했습니다.");});
       window.addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement)return;if(e.code==="Space"){e.preventDefault();setPaused(!paused);}if(e.key.toLowerCase()==="r"){$("reset").click();}if(e.key.toLowerCase()==="b")$("addBox").click();if(e.key.toLowerCase()==="s")$("addSphere").click();});
       let pointerDown=null;
@@ -358,6 +418,7 @@
           dragState.item.rb.setLinvel({x:0,y:0,z:0},true);
           dragState.item.rb.setAngvel({x:0,y:0,z:0},true);
           updateObjects();
+          if(dragState.item===selected)syncTransformEditor(selected);
         }
       });
       const stopDrag=()=>{dragState=null;controls.enabled=true;};
