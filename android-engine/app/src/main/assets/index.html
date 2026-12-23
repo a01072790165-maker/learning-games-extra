@@ -225,7 +225,7 @@
         .setAngularDamping(.12);
       const rb = world.createRigidBody(rbDesc);
       const collider = world.createCollider(colliderDesc.setFriction(friction).setRestitution(bounce).setDensity(1),rb);
-      bodies.push({rb,mesh,kind,collider,baseScale:1,density:1});
+      bodies.push({rb,mesh,kind,collider,size,baseScale:1,density:1});
       $("bodyCount").textContent = bodies.length;
       return rb;
     }
@@ -253,7 +253,7 @@
     function duplicateSelectedBody() {
       if(!selected)return;
       const source=selected, p=source.rb.translation();
-      const rb=addBody(source.kind,{x:p.x+1.1,y:p.y+0.35,z:p.z+0.35},{size:.7});
+      const rb=addBody(source.kind,{x:p.x+1.1,y:p.y+0.35,z:p.z+0.35},{size:source.size});
       if(!rb)return;
       const copy=bodies[bodies.length-1];
       copy.baseScale=source.baseScale; copy.density=source.density;
